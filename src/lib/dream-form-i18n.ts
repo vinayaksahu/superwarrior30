@@ -30,6 +30,14 @@ export interface DreamFormTranslation {
   telegramTitle: string;
   telegramDescription: string;
   telegramButton: string;
+  dreamCardTitle: string;
+  dreamCardSubtitle: string;
+  downloadCardButton: string;
+  shareCardButton: string;
+  optionalTag: string;
+  photoUploadLabel: string;
+  photoUploadHint: string;
+  photoRemoveButton: string;
   questions: {
     fullName: { label: string; placeholder: string; error: string };
     email: { label: string; placeholder: string; error: string };
@@ -45,6 +53,10 @@ export interface DreamFormTranslation {
     followRiskManagement: { label: string; error: string; options: LocalizedOption[] };
     dailyPracticeTime: { label: string; error: string; options: LocalizedOption[] };
     selfPromise: { label: string; placeholder: string; error: string };
+    dreamCar: { label: string; placeholder: string };
+    dreamHouse: { label: string; placeholder: string };
+    placesToVisit: { label: string; placeholder: string };
+    lifeAfterFreedom: { label: string; placeholder: string };
   };
 }
 
@@ -69,6 +81,14 @@ export const DREAM_FORM_TRANSLATIONS: Record<DreamLanguage, DreamFormTranslation
     telegramDescription:
       "रोज़ाना मार्केट अपडेट, लाइव ट्रेड सेटअप और फ्री ट्रेडिंग सिग्नल पाने के लिए अभी हमारा ऑफिशियल टेलीग्राम चैनल जॉइन करें।",
     telegramButton: "✈️ Join Telegram Community (t.me/rahultradewarrior)",
+    dreamCardTitle: "🏆 आपका पर्सनलाइज़्ड Dream Card तैयार है!",
+    dreamCardSubtitle: "इसे डाउनलोड करें या अपने दोस्तों/WhatsApp स्टेटस पर शेयर करें।",
+    downloadCardButton: "⬇️ Dream Card डाउनलोड करें (PNG)",
+    shareCardButton: "📤 Dream Card शेयर करें",
+    optionalTag: "(वैकल्पिक)",
+    photoUploadLabel: "📸 Dream Card के लिए अपनी फोटो अपलोड करें",
+    photoUploadHint: "फोटो अपलोड करने पर यह आपके Dream Card के 'YOUR PHOTO HERE' फ्रेम में दिखेगी।",
+    photoRemoveButton: "फोटो हटाएं",
     questions: {
       fullName: {
         label: "👤 आपका पूरा नाम?",
@@ -173,6 +193,22 @@ export const DREAM_FORM_TRANSLATIONS: Record<DreamLanguage, DreamFormTranslation
         placeholder: "✍️ अपना वादा लिखें...",
         error: "कृपया अपना वादा लिखें।",
       },
+      dreamCar: {
+        label: "🚗 आपकी Dream Car कौन-सी है?",
+        placeholder: "उदा. Tata Harrier, BMW, Fortuner",
+      },
+      dreamHouse: {
+        label: "🏡 आपका Dream House कैसा होगा?",
+        placeholder: "उदा. 4 BHK Villa, Modern Home",
+      },
+      placesToVisit: {
+        label: "🌴 आप किन जगहों पर घूमना चाहते हैं?",
+        placeholder: "उदा. Dubai, Switzerland, Kedarnath",
+      },
+      lifeAfterFreedom: {
+        label: "🚩 Financial Freedom के बाद आपकी जिंदगी कैसी होगी?",
+        placeholder: "उदा. परिवार के साथ समय, Stress-Free Life",
+      },
     },
   },
 
@@ -196,6 +232,14 @@ export const DREAM_FORM_TRANSLATIONS: Record<DreamLanguage, DreamFormTranslation
     telegramDescription:
       "Join our official Telegram channel now to get daily market updates, live trade setups, and free trading signals.",
     telegramButton: "✈️ Join Telegram Community (t.me/rahultradewarrior)",
+    dreamCardTitle: "🏆 Your Personalized Dream Card is Ready!",
+    dreamCardSubtitle: "Download it or share it on WhatsApp & social media.",
+    downloadCardButton: "⬇️ Download Dream Card (PNG)",
+    shareCardButton: "📤 Share Dream Card",
+    optionalTag: "(Optional)",
+    photoUploadLabel: "📸 Upload Your Photo for Dream Card",
+    photoUploadHint: "Your photo will appear inside the 'YOUR PHOTO HERE' frame on your Dream Card.",
+    photoRemoveButton: "Remove Photo",
     questions: {
       fullName: {
         label: "👤 What is your full name?",
@@ -300,6 +344,22 @@ export const DREAM_FORM_TRANSLATIONS: Record<DreamLanguage, DreamFormTranslation
         placeholder: "✍️ Write your promise...",
         error: "Please write your promise.",
       },
+      dreamCar: {
+        label: "🚗 What is your Dream Car?",
+        placeholder: "e.g. Tata Harrier, BMW, Fortuner",
+      },
+      dreamHouse: {
+        label: "🏡 What is your Dream House?",
+        placeholder: "e.g. 4 BHK Villa, Modern Home",
+      },
+      placesToVisit: {
+        label: "🌴 Which places do you want to visit?",
+        placeholder: "e.g. Dubai, Switzerland, Goa",
+      },
+      lifeAfterFreedom: {
+        label: "🚩 What will your life look like after Financial Freedom?",
+        placeholder: "e.g. Time with family, Stress-free life",
+      },
     },
   },
 
@@ -323,6 +383,14 @@ export const DREAM_FORM_TRANSLATIONS: Record<DreamLanguage, DreamFormTranslation
     telegramDescription:
       "தினசரி சந்தை தகவல்கள், நேரலை டிரேட் அமைப்புகள் மற்றும் இலவச டிரேடிங் சிக்னல்களைப் பெற எங்கள் அதிகாரப்பூர்வ டெலிகிராம் சேனலில் இணையுங்கள்.",
     telegramButton: "✈️ Join Telegram Community (t.me/rahultradewarrior)",
+    dreamCardTitle: "🏆 Your Personalized Dream Card is Ready!",
+    dreamCardSubtitle: "Download it or share it on WhatsApp & social media.",
+    downloadCardButton: "⬇️ Download Dream Card (PNG)",
+    shareCardButton: "📤 Share Dream Card",
+    optionalTag: "(Optional)",
+    photoUploadLabel: "📸 Upload Your Photo for Dream Card",
+    photoUploadHint: "Your photo will appear inside the 'YOUR PHOTO HERE' frame on your Dream Card.",
+    photoRemoveButton: "Remove Photo",
     questions: {
       fullName: {
         label: "👤 உங்கள் முழுப் பெயர் என்ன?",
@@ -427,6 +495,22 @@ export const DREAM_FORM_TRANSLATIONS: Record<DreamLanguage, DreamFormTranslation
         placeholder: "✍️ உங்கள் வாக்குறுதியை எழுதவும்...",
         error: "உங்கள் வாக்குறுதியை எழுதவும்.",
       },
+      dreamCar: {
+        label: "🚗 உங்கள் Dream Car எது?",
+        placeholder: "உதா. Tata Harrier, BMW, Fortuner",
+      },
+      dreamHouse: {
+        label: "🏡 உங்கள் Dream House எப்படி இருக்கும்?",
+        placeholder: "உதா. 4 BHK Villa, Modern Home",
+      },
+      placesToVisit: {
+        label: "🌴 நீங்கள் பார்க்க விரும்பும் இடங்கள் எவை?",
+        placeholder: "உதா. Dubai, Switzerland, Goa",
+      },
+      lifeAfterFreedom: {
+        label: "🚩 Financial Freedom-க்குப் பிறகு உங்கள் வாழ்க்கை எப்படி இருக்கும்?",
+        placeholder: "உதா. குடும்பத்துடன் நேரம், நிம்மதியான வாழ்க்கை",
+      },
     },
   },
 
@@ -450,6 +534,14 @@ export const DREAM_FORM_TRANSLATIONS: Record<DreamLanguage, DreamFormTranslation
     telegramDescription:
       "రోజువారీ మార్కెట్ అప్‌డేట్‌లు, లైవ్ ట్రేడ్ సెటప్‌లు మరియు ఉచిత ట్రేడింగ్ సిగ్నల్స్ పొందడానికి మా అధికారిక టెలిగ్రామ్ ఛానల్‌లో చేరండి.",
     telegramButton: "✈️ Join Telegram Community (t.me/rahultradewarrior)",
+    dreamCardTitle: "🏆 Your Personalized Dream Card is Ready!",
+    dreamCardSubtitle: "Download it or share it on WhatsApp & social media.",
+    downloadCardButton: "⬇️ Download Dream Card (PNG)",
+    shareCardButton: "📤 Share Dream Card",
+    optionalTag: "(Optional)",
+    photoUploadLabel: "📸 Upload Your Photo for Dream Card",
+    photoUploadHint: "Your photo will appear inside the 'YOUR PHOTO HERE' frame on your Dream Card.",
+    photoRemoveButton: "Remove Photo",
     questions: {
       fullName: {
         label: "👤 మీ పూర్తి పేరు?",
@@ -554,6 +646,22 @@ export const DREAM_FORM_TRANSLATIONS: Record<DreamLanguage, DreamFormTranslation
         placeholder: "✍️ మీ వాగ్దానాన్ని రాయండి...",
         error: "దయచేసి మీ వాగ్దానాన్ని రాయండి.",
       },
+      dreamCar: {
+        label: "🚗 మీ Dream Car ఏది?",
+        placeholder: "ఉదా. Tata Harrier, BMW, Fortuner",
+      },
+      dreamHouse: {
+        label: "🏡 మీ Dream House ఎలా ఉంటుంది?",
+        placeholder: "ఉదా. 4 BHK Villa, Modern Home",
+      },
+      placesToVisit: {
+        label: "🌴 మీరు సందర్శించాలనుకునే ప్రదేశాలు ఏవి?",
+        placeholder: "ఉదా. Dubai, Switzerland, Goa",
+      },
+      lifeAfterFreedom: {
+        label: "🚩 Financial Freedom తర్వాత మీ జీవితం ఎలా ఉంటుంది?",
+        placeholder: "ఉదా. కుటుంబంతో సమయం, ఒత్తిడి లేని జీవితం",
+      },
     },
   },
 
@@ -577,6 +685,14 @@ export const DREAM_FORM_TRANSLATIONS: Record<DreamLanguage, DreamFormTranslation
     telegramDescription:
       "প্রতিদিনের মার্কেট আপডেট, লাইভ ট্রেড সেটআপ এবং ফ্রি ট্রেডিং সিগন্যাল পেতে এখনই আমাদের অফিসিয়াল টেলিগ্রাম চ্যানেলে যোগ দিন।",
     telegramButton: "✈️ Join Telegram Community (t.me/rahultradewarrior)",
+    dreamCardTitle: "🏆 Your Personalized Dream Card is Ready!",
+    dreamCardSubtitle: "Download it or share it on WhatsApp & social media.",
+    downloadCardButton: "⬇️ Download Dream Card (PNG)",
+    shareCardButton: "📤 Share Dream Card",
+    optionalTag: "(Optional)",
+    photoUploadLabel: "📸 Upload Your Photo for Dream Card",
+    photoUploadHint: "Your photo will appear inside the 'YOUR PHOTO HERE' frame on your Dream Card.",
+    photoRemoveButton: "Remove Photo",
     questions: {
       fullName: {
         label: "👤 আপনার পুরো নাম কী?",
@@ -680,6 +796,22 @@ export const DREAM_FORM_TRANSLATIONS: Record<DreamLanguage, DreamFormTranslation
         label: "🤝 আপনার স্বপ্ন পূরণ করতে নিজের কাছে আপনি কী প্রতিজ্ঞা করছেন?",
         placeholder: "✍️ আপনার প্রতিজ্ঞা লিখুন...",
         error: "অনুগ্রহ করে আপনার প্রতিজ্ঞা লিখুন।",
+      },
+      dreamCar: {
+        label: "🚗 আপনার Dream Car কোনটি?",
+        placeholder: "যেমন Tata Harrier, BMW, Fortuner",
+      },
+      dreamHouse: {
+        label: "🏡 আপনার Dream House কেমন হবে?",
+        placeholder: "যেমন 4 BHK Villa, Modern Home",
+      },
+      placesToVisit: {
+        label: "🌴 আপনি কোন কোন জায়গায় ঘুরতে যেতে চান?",
+        placeholder: "যেমন Dubai, Switzerland, Darjeeling",
+      },
+      lifeAfterFreedom: {
+        label: "🚩 Financial Freedom-এর পর আপনার জীবন কেমন হবে?",
+        placeholder: "যেমন পরিবারের সাথে সময়, চিন্তামুক্ত জীবন",
       },
     },
   },

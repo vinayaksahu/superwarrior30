@@ -27,6 +27,10 @@ export default async function AdminDreamFormPage() {
     followRiskManagement: s.followRiskManagement,
     dailyPracticeTime: s.dailyPracticeTime,
     selfPromise: s.selfPromise,
+    dreamCar: s.dreamCar,
+    dreamHouse: s.dreamHouse,
+    placesToVisit: s.placesToVisit,
+    lifeAfterFreedom: s.lifeAfterFreedom,
     createdAt: s.createdAt.toISOString(),
   }));
 

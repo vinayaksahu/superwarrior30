@@ -1,12 +1,13 @@
 "use client";
 
 import { useState, useMemo } from "react";
-import { CheckCircle2, Loader2 } from "lucide-react";
+import { CheckCircle2, Loader2, Camera, X } from "lucide-react";
 import { toast } from "sonner";
 import {
   submitDreamFormAction,
   type DreamFormInput,
 } from "@/server/actions/dream-form.actions";
+import { DreamCardGenerator } from "@/components/public/dream-card-generator";
 import {
   DREAM_LANGUAGES,
   DREAM_FORM_TRANSLATIONS,
@@ -29,7 +30,28 @@ const INITIAL_STATE: DreamFormInput = {
   followRiskManagement: "",
   dailyPracticeTime: "",
   selfPromise: "",
+  dreamCar: "",
+  dreamHouse: "",
+  placesToVisit: "",
+  lifeAfterFreedom: "",
 };
+
+const REQUIRED_FIELDS: (keyof DreamFormInput)[] = [
+  "fullName",
+  "email",
+  "contactNumber",
+  "age",
+  "occupation",
+  "biggestDream",
+  "targetWealth",
+  "monthlyIncomeGoal",
+  "financialFreedomYears",
+  "retirementAge",
+  "biggestFear",
+  "followRiskManagement",
+  "dailyPracticeTime",
+  "selfPromise",
+];
 
 function QuestionNumber({ num }: { num: number }) {
   return (
@@ -86,6 +108,7 @@ function RadioGroup({
 export function DreamForm() {
   const [lang, setLang] = useState<DreamLanguage>("hi");
   const [formData, setFormData] = useState<DreamFormInput>(INITIAL_STATE);
+  const [photoDataUrl, setPhotoDataUrl] = useState<string | null>(null);
   const [errors, setErrors] = useState<Partial<Record<keyof DreamFormInput, boolean>>>({});
   const [isPending, setIsPending] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
@@ -95,18 +118,34 @@ export function DreamForm() {
 
   const answeredCount = useMemo(
     () =>
-      (Object.keys(INITIAL_STATE) as (keyof DreamFormInput)[]).filter(
-        (key) => formData[key].trim().length > 0
+      REQUIRED_FIELDS.filter(
+        (key) => (formData[key] || "").trim().length > 0
       ).length,
     [formData]
   );
-  const progressPct = Math.round((answeredCount / 14) * 100);
+  const progressPct = Math.round((answeredCount / REQUIRED_FIELDS.length) * 100);
 
   const updateField = (key: keyof DreamFormInput, value: string) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
     if (errors[key]) {
       setErrors((prev) => ({ ...prev, [key]: false }));
     }
+  };
+
+  const handlePhotoChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    if (!file.type.startsWith("image/")) {
+      toast.error("Please select an image file");
+      return;
+    }
+    const reader = new FileReader();
+    reader.onload = () => {
+      if (typeof reader.result === "string") {
+        setPhotoDataUrl(reader.result);
+      }
+    };
+    reader.readAsDataURL(file);
   };
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -116,8 +155,8 @@ export function DreamForm() {
     const newErrors: Partial<Record<keyof DreamFormInput, boolean>> = {};
     let hasMissing = false;
 
-    (Object.keys(INITIAL_STATE) as (keyof DreamFormInput)[]).forEach((key) => {
-      if (!formData[key].trim()) {
+    REQUIRED_FIELDS.forEach((key) => {
+      if (!(formData[key] || "").trim()) {
         newErrors[key] = true;
         hasMissing = true;
       }
@@ -202,17 +241,31 @@ export function DreamForm() {
       <section className="py-10 pb-20">
         <div className="container mx-auto px-4 max-w-3xl">
           {isSubmitted ? (
-            <div className="rounded-2xl border border-emerald-500/30 bg-card p-8 sm:p-12 text-center shadow-sm space-y-5">
-              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">
-                <CheckCircle2 className="h-8 w-8" />
+            <div className="space-y-6">
+              <div className="rounded-2xl border border-emerald-500/30 bg-card p-6 sm:p-8 text-center shadow-sm space-y-4">
+                <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">
+                  <CheckCircle2 className="h-7 w-7" />
+                </div>
+                <h2 className="text-xl sm:text-2xl font-bold text-foreground">{t.successTitle}</h2>
+                <p className="text-sm text-muted-foreground max-w-md mx-auto">
+                  {t.successDescription}
+                </p>
               </div>
-              <h2 className="text-2xl font-bold text-foreground">{t.successTitle}</h2>
-              <p className="text-sm text-muted-foreground max-w-md mx-auto">
-                {t.successDescription}
-              </p>
-              <div className="rounded-2xl border border-sky-500/30 bg-sky-500/10 p-5 max-w-lg mx-auto space-y-3">
+
+              <DreamCardGenerator
+                data={formData}
+                photoDataUrl={photoDataUrl}
+                title={t.dreamCardTitle}
+                subtitle={t.dreamCardSubtitle}
+                downloadLabel={t.downloadCardButton}
+                shareLabel={t.shareCardButton}
+              />
+
+              <div className="rounded-2xl border border-sky-500/30 bg-sky-500/10 p-5 text-center space-y-3">
                 <p className="text-sm font-bold text-foreground">{t.telegramTitle}</p>
-                <p className="text-xs text-muted-foreground">{t.telegramDescription}</p>
+                <p className="text-xs text-muted-foreground max-w-lg mx-auto">
+                  {t.telegramDescription}
+                </p>
                 <a
                   href="https://t.me/rahultradewarrior"
                   target="_blank"
@@ -222,17 +275,21 @@ export function DreamForm() {
                   {t.telegramButton}
                 </a>
               </div>
-              <button
-                type="button"
-                onClick={() => {
-                  setFormData(INITIAL_STATE);
-                  setErrors({});
-                  setIsSubmitted(false);
-                }}
-                className="inline-flex items-center gap-2 rounded-xl border border-border bg-background px-5 py-2.5 text-sm font-semibold text-foreground hover:bg-muted transition-colors cursor-pointer"
-              >
-                {t.fillAnotherButton}
-              </button>
+
+              <div className="text-center">
+                <button
+                  type="button"
+                  onClick={() => {
+                    setFormData(INITIAL_STATE);
+                    setPhotoDataUrl(null);
+                    setErrors({});
+                    setIsSubmitted(false);
+                  }}
+                  className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-5 py-2.5 text-sm font-semibold text-foreground hover:bg-muted transition-colors cursor-pointer"
+                >
+                  {t.fillAnotherButton}
+                </button>
+              </div>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4" noValidate>
@@ -621,6 +678,112 @@ export function DreamForm() {
                 {errors.selfPromise && (
                   <p className="text-xs font-medium text-red-500">{q.selfPromise.error}</p>
                 )}
+              </div>
+
+              {/* Optional Dream Card Fields */}
+              <div className="rounded-2xl border border-amber-500/30 bg-amber-500/5 p-5 sm:p-6 shadow-sm space-y-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="text-sm font-extrabold text-amber-500">
+                    🪪 Dream Card Details {t.optionalTag}
+                  </p>
+                </div>
+
+                {/* Photo Upload */}
+                <div className="space-y-2">
+                  <label className="block text-sm font-bold text-foreground">
+                    {t.photoUploadLabel}{" "}
+                    <span className="text-xs font-normal text-muted-foreground">
+                      {t.optionalTag}
+                    </span>
+                  </label>
+                  <p className="text-xs text-muted-foreground">{t.photoUploadHint}</p>
+                  <div className="flex flex-wrap items-center gap-4 pt-1">
+                    <label className="inline-flex items-center gap-2 rounded-xl border border-amber-500/40 bg-card px-4 py-2.5 text-xs font-bold text-foreground hover:bg-muted cursor-pointer transition-colors">
+                      <Camera className="h-4 w-4 text-amber-500" />
+                      <span>{t.photoUploadLabel}</span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={handlePhotoChange}
+                        className="hidden"
+                      />
+                    </label>
+                    {photoDataUrl && (
+                      <div className="flex items-center gap-2">
+                        {/* eslint-disable-next-line @next/next/no-img-element */}
+                        <img
+                          src={photoDataUrl}
+                          alt="Preview"
+                          className="h-12 w-12 rounded-lg object-cover border border-amber-500/40"
+                        />
+                        <button
+                          type="button"
+                          onClick={() => setPhotoDataUrl(null)}
+                          className="inline-flex items-center gap-1 rounded-lg border border-red-500/30 bg-red-500/10 px-2.5 py-1.5 text-xs font-semibold text-red-500 hover:bg-red-500/20 cursor-pointer"
+                        >
+                          <X className="h-3.5 w-3.5" />
+                          {t.photoRemoveButton}
+                        </button>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* 4 Optional Fields */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-1">
+                  <div className="space-y-1.5">
+                    <label htmlFor="dreamCar" className="block text-xs font-bold text-foreground">
+                      {q.dreamCar.label}
+                    </label>
+                    <input
+                      id="dreamCar"
+                      type="text"
+                      value={formData.dreamCar || ""}
+                      onChange={(e) => updateField("dreamCar", e.target.value)}
+                      placeholder={q.dreamCar.placeholder}
+                      className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-amber-500 focus:outline-none"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label htmlFor="dreamHouse" className="block text-xs font-bold text-foreground">
+                      {q.dreamHouse.label}
+                    </label>
+                    <input
+                      id="dreamHouse"
+                      type="text"
+                      value={formData.dreamHouse || ""}
+                      onChange={(e) => updateField("dreamHouse", e.target.value)}
+                      placeholder={q.dreamHouse.placeholder}
+                      className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-amber-500 focus:outline-none"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label htmlFor="placesToVisit" className="block text-xs font-bold text-foreground">
+                      {q.placesToVisit.label}
+                    </label>
+                    <input
+                      id="placesToVisit"
+                      type="text"
+                      value={formData.placesToVisit || ""}
+                      onChange={(e) => updateField("placesToVisit", e.target.value)}
+                      placeholder={q.placesToVisit.placeholder}
+                      className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-amber-500 focus:outline-none"
+                    />
+                  </div>
+                  <div className="space-y-1.5">
+                    <label htmlFor="lifeAfterFreedom" className="block text-xs font-bold text-foreground">
+                      {q.lifeAfterFreedom.label}
+                    </label>
+                    <input
+                      id="lifeAfterFreedom"
+                      type="text"
+                      value={formData.lifeAfterFreedom || ""}
+                      onChange={(e) => updateField("lifeAfterFreedom", e.target.value)}
+                      placeholder={q.lifeAfterFreedom.placeholder}
+                      className="w-full rounded-xl border border-border bg-background px-3.5 py-2.5 text-sm text-foreground placeholder:text-muted-foreground focus:border-amber-500 focus:outline-none"
+                    />
+                  </div>
+                </div>
               </div>
 
               <div className="flex flex-wrap items-center justify-between gap-4 pt-2">

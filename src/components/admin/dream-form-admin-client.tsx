@@ -30,6 +30,10 @@ export interface DreamSubmissionItem {
   followRiskManagement: string;
   dailyPracticeTime: string;
   selfPromise: string;
+  dreamCar: string;
+  dreamHouse: string;
+  placesToVisit: string;
+  lifeAfterFreedom: string;
   createdAt: string;
 }
 
@@ -57,6 +61,10 @@ const QUESTIONS: { key: keyof DreamSubmissionItem; label: string }[] = [
     key: "selfPromise",
     label: "14. अपने सपने पूरे करने के लिए आप खुद से क्या वादा करते हैं?",
   },
+  { key: "dreamCar", label: "Dream Car" },
+  { key: "dreamHouse", label: "Dream House" },
+  { key: "placesToVisit", label: "Places to Visit" },
+  { key: "lifeAfterFreedom", label: "Life After Financial Freedom" },
 ];
 
 function topMode(items: DreamSubmissionItem[], key: keyof DreamSubmissionItem): string {

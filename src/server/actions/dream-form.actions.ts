@@ -22,6 +22,10 @@ const dreamFormSchema = z.object({
   followRiskManagement: z.string().trim().min(1, "कृपया एक विकल्प चुनें।").max(100),
   dailyPracticeTime: z.string().trim().min(1, "कृपया एक विकल्प चुनें।").max(100),
   selfPromise: z.string().trim().min(1, "कृपया अपना वादा लिखें।").max(2000),
+  dreamCar: z.string().trim().max(200).optional().default(""),
+  dreamHouse: z.string().trim().max(200).optional().default(""),
+  placesToVisit: z.string().trim().max(200).optional().default(""),
+  lifeAfterFreedom: z.string().trim().max(300).optional().default(""),
 });
 
 export type DreamFormInput = z.infer<typeof dreamFormSchema>;

@@ -1949,6 +1949,10 @@ model DreamFormSubmission {
   followRiskManagement  String
   dailyPracticeTime     String
   selfPromise           String   @db.Text
+  dreamCar              String   @default("")
+  dreamHouse            String   @default("")
+  placesToVisit         String   @default("")
+  lifeAfterFreedom      String   @default("")
   isTestData            Boolean  @default(false)
   createdAt             DateTime @default(now())
   updatedAt             DateTime @updatedAt

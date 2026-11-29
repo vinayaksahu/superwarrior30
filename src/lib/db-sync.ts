@@ -1318,12 +1318,20 @@ export async function ensureDatabaseSchemaSync(force = false): Promise<void> {
         "followRiskManagement" TEXT NOT NULL,
         "dailyPracticeTime" TEXT NOT NULL,
         "selfPromise" TEXT NOT NULL,
+        "dreamCar" TEXT NOT NULL DEFAULT '',
+        "dreamHouse" TEXT NOT NULL DEFAULT '',
+        "placesToVisit" TEXT NOT NULL DEFAULT '',
+        "lifeAfterFreedom" TEXT NOT NULL DEFAULT '',
         "isTestData" BOOLEAN NOT NULL DEFAULT false,
         "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
         "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
       );
       ALTER TABLE "dream_form_submissions" ADD COLUMN IF NOT EXISTS "email" TEXT NOT NULL DEFAULT '';
       ALTER TABLE "dream_form_submissions" ADD COLUMN IF NOT EXISTS "contactNumber" TEXT NOT NULL DEFAULT '';
+      ALTER TABLE "dream_form_submissions" ADD COLUMN IF NOT EXISTS "dreamCar" TEXT NOT NULL DEFAULT '';
+      ALTER TABLE "dream_form_submissions" ADD COLUMN IF NOT EXISTS "dreamHouse" TEXT NOT NULL DEFAULT '';
+      ALTER TABLE "dream_form_submissions" ADD COLUMN IF NOT EXISTS "placesToVisit" TEXT NOT NULL DEFAULT '';
+      ALTER TABLE "dream_form_submissions" ADD COLUMN IF NOT EXISTS "lifeAfterFreedom" TEXT NOT NULL DEFAULT '';
     `);
   } catch {
     // ignore
