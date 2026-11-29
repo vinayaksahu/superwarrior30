@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 import { CheckCircle2, Loader2, Camera, X } from "lucide-react";
 import { toast } from "sonner";
 import {
@@ -112,9 +112,19 @@ export function DreamForm() {
   const [errors, setErrors] = useState<Partial<Record<keyof DreamFormInput, boolean>>>({});
   const [isPending, setIsPending] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+  const [isCardModalOpen, setIsCardModalOpen] = useState(false);
 
   const t = DREAM_FORM_TRANSLATIONS[lang];
   const q = t.questions;
+
+  useEffect(() => {
+    if (!isCardModalOpen) return;
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === "Escape") setIsCardModalOpen(false);
+    };
+    window.addEventListener("keydown", onKeyDown);
+    return () => window.removeEventListener("keydown", onKeyDown);
+  }, [isCardModalOpen]);
 
   const answeredCount = useMemo(
     () =>
@@ -183,6 +193,7 @@ export function DreamForm() {
       const res = await submitDreamFormAction(formData);
       if (res.success) {
         setIsSubmitted(true);
+        setIsCardModalOpen(true);
         toast.success(t.successTitle);
         window.scrollTo({ top: 0, behavior: "smooth" });
       } else {
@@ -276,7 +287,14 @@ export function DreamForm() {
                 </a>
               </div>
 
-              <div className="text-center">
+              <div className="flex flex-wrap items-center justify-center gap-3">
+                <button
+                  type="button"
+                  onClick={() => setIsCardModalOpen(true)}
+                  className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 px-5 py-2.5 text-sm font-bold text-slate-950 shadow-md hover:from-amber-400 hover:to-yellow-300 transition-all cursor-pointer"
+                >
+                  🪪 {t.dreamCardTitle}
+                </button>
                 <button
                   type="button"
                   onClick={() => {
@@ -284,12 +302,45 @@ export function DreamForm() {
                     setPhotoDataUrl(null);
                     setErrors({});
                     setIsSubmitted(false);
+                    setIsCardModalOpen(false);
                   }}
                   className="inline-flex items-center gap-2 rounded-xl border border-border bg-card px-5 py-2.5 text-sm font-semibold text-foreground hover:bg-muted transition-colors cursor-pointer"
                 >
                   {t.fillAnotherButton}
                 </button>
               </div>
+
+              {/* Auto-opened Dream Card Popup Modal */}
+              {isCardModalOpen && (
+                <div
+                  className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-6 overflow-y-auto"
+                  role="dialog"
+                  aria-modal="true"
+                  onClick={() => setIsCardModalOpen(false)}
+                >
+                  <div
+                    className="relative w-full max-w-4xl my-auto rounded-2xl shadow-2xl"
+                    onClick={(e) => e.stopPropagation()}
+                  >
+                    <button
+                      type="button"
+                      aria-label="Close popup"
+                      onClick={() => setIsCardModalOpen(false)}
+                      className="absolute right-3 top-3 z-10 inline-flex h-9 w-9 items-center justify-center rounded-full border border-amber-500/40 bg-slate-950/90 text-white hover:bg-slate-800 transition-colors cursor-pointer"
+                    >
+                      <X className="h-4 w-4" />
+                    </button>
+                    <DreamCardGenerator
+                      data={formData}
+                      photoDataUrl={photoDataUrl}
+                      title={t.dreamCardTitle}
+                      subtitle={t.dreamCardSubtitle}
+                      downloadLabel={t.downloadCardButton}
+                      shareLabel={t.shareCardButton}
+                    />
+                  </div>
+                </div>
+              )}
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4" noValidate>
