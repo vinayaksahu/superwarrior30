@@ -16,6 +16,8 @@ import {
 
 const INITIAL_STATE: DreamFormInput = {
   fullName: "",
+  email: "",
+  contactNumber: "",
   age: "",
   occupation: "",
   biggestDream: "",
@@ -98,7 +100,7 @@ export function DreamForm() {
       ).length,
     [formData]
   );
-  const progressPct = Math.round((answeredCount / 12) * 100);
+  const progressPct = Math.round((answeredCount / 14) * 100);
 
   const updateField = (key: keyof DreamFormInput, value: string) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
@@ -120,6 +122,16 @@ export function DreamForm() {
         hasMissing = true;
       }
     });
+
+    if (formData.email.trim() && !/^\S+@\S+\.\S+$/.test(formData.email.trim())) {
+      newErrors.email = true;
+      hasMissing = true;
+    }
+
+    if (formData.contactNumber.trim() && formData.contactNumber.trim().length < 7) {
+      newErrors.contactNumber = true;
+      hasMissing = true;
+    }
 
     if (hasMissing) {
       setErrors(newErrors);
@@ -198,6 +210,18 @@ export function DreamForm() {
               <p className="text-sm text-muted-foreground max-w-md mx-auto">
                 {t.successDescription}
               </p>
+              <div className="rounded-2xl border border-sky-500/30 bg-sky-500/10 p-5 max-w-lg mx-auto space-y-3">
+                <p className="text-sm font-bold text-foreground">{t.telegramTitle}</p>
+                <p className="text-xs text-muted-foreground">{t.telegramDescription}</p>
+                <a
+                  href="https://t.me/rahultradewarrior"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-sky-500 px-5 py-2.5 text-xs sm:text-sm font-bold text-white shadow-md hover:bg-sky-400 transition-colors"
+                >
+                  {t.telegramButton}
+                </a>
+              </div>
               <button
                 type="button"
                 onClick={() => {
@@ -216,7 +240,7 @@ export function DreamForm() {
               <div className="rounded-2xl border border-border bg-card/90 backdrop-blur p-4 shadow-sm space-y-2">
                 <div className="flex items-center justify-between text-xs font-bold">
                   <span className="text-muted-foreground">
-                    📊 {t.progressLabel}: {answeredCount} / 12
+                    📊 {t.progressLabel}: {answeredCount} / 14
                   </span>
                   <span className="text-amber-500">{progressPct}%</span>
                 </div>
@@ -255,7 +279,64 @@ export function DreamForm() {
                 )}
               </div>
 
-              {/* 2 */}
+              {/* 2: Email ID */}
+              <div
+                className={`rounded-2xl border bg-card p-5 sm:p-6 shadow-sm space-y-3 ${
+                  errors.email ? "border-red-500/60" : "border-border"
+                }`}
+              >
+                <label
+                  htmlFor="email"
+                  className="flex items-start gap-3 text-base font-bold text-foreground"
+                >
+                  <QuestionNumber num={2} />
+                  <span>
+                    {q.email.label} <span className="text-red-500">*</span>
+                  </span>
+                </label>
+                <input
+                  id="email"
+                  type="email"
+                  value={formData.email}
+                  onChange={(e) => updateField("email", e.target.value)}
+                  placeholder={q.email.placeholder}
+                  className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-amber-500 focus:outline-none"
+                />
+                {errors.email && (
+                  <p className="text-xs font-medium text-red-500">{q.email.error}</p>
+                )}
+              </div>
+
+              {/* 3: Contact Number */}
+              <div
+                className={`rounded-2xl border bg-card p-5 sm:p-6 shadow-sm space-y-3 ${
+                  errors.contactNumber ? "border-red-500/60" : "border-border"
+                }`}
+              >
+                <label
+                  htmlFor="contactNumber"
+                  className="flex items-start gap-3 text-base font-bold text-foreground"
+                >
+                  <QuestionNumber num={3} />
+                  <span>
+                    {q.contactNumber.label} <span className="text-red-500">*</span>
+                  </span>
+                </label>
+                <input
+                  id="contactNumber"
+                  type="tel"
+                  inputMode="tel"
+                  value={formData.contactNumber}
+                  onChange={(e) => updateField("contactNumber", e.target.value)}
+                  placeholder={q.contactNumber.placeholder}
+                  className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-amber-500 focus:outline-none"
+                />
+                {errors.contactNumber && (
+                  <p className="text-xs font-medium text-red-500">{q.contactNumber.error}</p>
+                )}
+              </div>
+
+              {/* 4: Age */}
               <div
                 className={`rounded-2xl border bg-card p-5 sm:p-6 shadow-sm space-y-3 ${
                   errors.age ? "border-red-500/60" : "border-border"
@@ -265,7 +346,7 @@ export function DreamForm() {
                   htmlFor="age"
                   className="flex items-start gap-3 text-base font-bold text-foreground"
                 >
-                  <QuestionNumber num={2} />
+                  <QuestionNumber num={4} />
                   <span>
                     {q.age.label} <span className="text-red-500">*</span>
                   </span>
@@ -282,14 +363,14 @@ export function DreamForm() {
                 {errors.age && <p className="text-xs font-medium text-red-500">{q.age.error}</p>}
               </div>
 
-              {/* 3 */}
+              {/* 5 */}
               <div
                 className={`rounded-2xl border bg-card p-5 sm:p-6 shadow-sm space-y-3 ${
                   errors.occupation ? "border-red-500/60" : "border-border"
                 }`}
               >
                 <div className="flex items-start gap-3 text-base font-bold text-foreground">
-                  <QuestionNumber num={3} />
+                  <QuestionNumber num={5} />
                   <span>
                     {q.occupation.label} <span className="text-red-500">*</span>
                   </span>
@@ -306,7 +387,7 @@ export function DreamForm() {
                 )}
               </div>
 
-              {/* 4 */}
+              {/* 6 */}
               <div
                 className={`rounded-2xl border bg-card p-5 sm:p-6 shadow-sm space-y-3 ${
                   errors.biggestDream ? "border-red-500/60" : "border-border"
@@ -316,7 +397,7 @@ export function DreamForm() {
                   htmlFor="biggestDream"
                   className="flex items-start gap-3 text-base font-bold text-foreground"
                 >
-                  <QuestionNumber num={4} />
+                  <QuestionNumber num={6} />
                   <span>
                     {q.biggestDream.label} <span className="text-red-500">*</span>
                   </span>
@@ -334,14 +415,14 @@ export function DreamForm() {
                 )}
               </div>
 
-              {/* 5 */}
+              {/* 7 */}
               <div
                 className={`rounded-2xl border bg-card p-5 sm:p-6 shadow-sm space-y-3 ${
                   errors.targetWealth ? "border-red-500/60" : "border-border"
                 }`}
               >
                 <div className="flex items-start gap-3 text-base font-bold text-foreground">
-                  <QuestionNumber num={5} />
+                  <QuestionNumber num={7} />
                   <span>
                     {q.targetWealth.label} <span className="text-red-500">*</span>
                   </span>
@@ -358,14 +439,14 @@ export function DreamForm() {
                 )}
               </div>
 
-              {/* 6 */}
+              {/* 8 */}
               <div
                 className={`rounded-2xl border bg-card p-5 sm:p-6 shadow-sm space-y-3 ${
                   errors.monthlyIncomeGoal ? "border-red-500/60" : "border-border"
                 }`}
               >
                 <div className="flex items-start gap-3 text-base font-bold text-foreground">
-                  <QuestionNumber num={6} />
+                  <QuestionNumber num={8} />
                   <span>
                     {q.monthlyIncomeGoal.label} <span className="text-red-500">*</span>
                   </span>
@@ -382,7 +463,7 @@ export function DreamForm() {
                 )}
               </div>
 
-              {/* 7 */}
+              {/* 9 */}
               <div
                 className={`rounded-2xl border bg-card p-5 sm:p-6 shadow-sm space-y-3 ${
                   errors.financialFreedomYears ? "border-red-500/60" : "border-border"
@@ -392,7 +473,7 @@ export function DreamForm() {
                   htmlFor="financialFreedomYears"
                   className="flex items-start gap-3 text-base font-bold text-foreground"
                 >
-                  <QuestionNumber num={7} />
+                  <QuestionNumber num={9} />
                   <span>
                     {q.financialFreedomYears.label} <span className="text-red-500">*</span>
                   </span>
@@ -412,7 +493,7 @@ export function DreamForm() {
                 )}
               </div>
 
-              {/* 8 */}
+              {/* 10 */}
               <div
                 className={`rounded-2xl border bg-card p-5 sm:p-6 shadow-sm space-y-3 ${
                   errors.retirementAge ? "border-red-500/60" : "border-border"
@@ -422,7 +503,7 @@ export function DreamForm() {
                   htmlFor="retirementAge"
                   className="flex items-start gap-3 text-base font-bold text-foreground"
                 >
-                  <QuestionNumber num={8} />
+                  <QuestionNumber num={10} />
                   <span>
                     {q.retirementAge.label} <span className="text-red-500">*</span>
                   </span>
@@ -440,14 +521,14 @@ export function DreamForm() {
                 )}
               </div>
 
-              {/* 9 */}
+              {/* 11 */}
               <div
                 className={`rounded-2xl border bg-card p-5 sm:p-6 shadow-sm space-y-3 ${
                   errors.biggestFear ? "border-red-500/60" : "border-border"
                 }`}
               >
                 <div className="flex items-start gap-3 text-base font-bold text-foreground">
-                  <QuestionNumber num={9} />
+                  <QuestionNumber num={11} />
                   <span>
                     {q.biggestFear.label} <span className="text-red-500">*</span>
                   </span>
@@ -464,14 +545,14 @@ export function DreamForm() {
                 )}
               </div>
 
-              {/* 10 */}
+              {/* 12 */}
               <div
                 className={`rounded-2xl border bg-card p-5 sm:p-6 shadow-sm space-y-3 ${
                   errors.followRiskManagement ? "border-red-500/60" : "border-border"
                 }`}
               >
                 <div className="flex items-start gap-3 text-base font-bold text-foreground">
-                  <QuestionNumber num={10} />
+                  <QuestionNumber num={12} />
                   <span>
                     {q.followRiskManagement.label} <span className="text-red-500">*</span>
                   </span>
@@ -490,14 +571,14 @@ export function DreamForm() {
                 )}
               </div>
 
-              {/* 11 */}
+              {/* 13 */}
               <div
                 className={`rounded-2xl border bg-card p-5 sm:p-6 shadow-sm space-y-3 ${
                   errors.dailyPracticeTime ? "border-red-500/60" : "border-border"
                 }`}
               >
                 <div className="flex items-start gap-3 text-base font-bold text-foreground">
-                  <QuestionNumber num={11} />
+                  <QuestionNumber num={13} />
                   <span>
                     {q.dailyPracticeTime.label} <span className="text-red-500">*</span>
                   </span>
@@ -514,7 +595,7 @@ export function DreamForm() {
                 )}
               </div>
 
-              {/* 12 */}
+              {/* 14 */}
               <div
                 className={`rounded-2xl border bg-card p-5 sm:p-6 shadow-sm space-y-3 ${
                   errors.selfPromise ? "border-red-500/60" : "border-border"
@@ -524,7 +605,7 @@ export function DreamForm() {
                   htmlFor="selfPromise"
                   className="flex items-start gap-3 text-base font-bold text-foreground"
                 >
-                  <QuestionNumber num={12} />
+                  <QuestionNumber num={14} />
                   <span>
                     {q.selfPromise.label} <span className="text-red-500">*</span>
                   </span>
@@ -560,6 +641,24 @@ export function DreamForm() {
                     t.submitButton
                   )}
                 </button>
+              </div>
+
+              {/* Join Telegram Community CTA */}
+              <div className="mt-6 rounded-2xl border border-sky-500/30 bg-gradient-to-br from-sky-500/10 via-card to-amber-500/5 p-6 text-center shadow-sm space-y-3">
+                <h3 className="text-base sm:text-lg font-extrabold text-foreground">
+                  {t.telegramTitle}
+                </h3>
+                <p className="text-xs sm:text-sm text-muted-foreground max-w-xl mx-auto">
+                  {t.telegramDescription}
+                </p>
+                <a
+                  href="https://t.me/rahultradewarrior"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 rounded-xl bg-sky-500 px-6 py-3 text-sm font-bold text-white shadow-md hover:bg-sky-400 transition-colors"
+                >
+                  {t.telegramButton}
+                </a>
               </div>
             </form>
           )}

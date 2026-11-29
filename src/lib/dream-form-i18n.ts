@@ -27,8 +27,13 @@ export interface DreamFormTranslation {
   successTitle: string;
   successDescription: string;
   fillAnotherButton: string;
+  telegramTitle: string;
+  telegramDescription: string;
+  telegramButton: string;
   questions: {
     fullName: { label: string; placeholder: string; error: string };
+    email: { label: string; placeholder: string; error: string };
+    contactNumber: { label: string; placeholder: string; error: string };
     age: { label: string; placeholder: string; error: string };
     occupation: { label: string; error: string; options: LocalizedOption[] };
     biggestDream: { label: string; placeholder: string; error: string };
@@ -60,11 +65,25 @@ export const DREAM_FORM_TRANSLATIONS: Record<DreamLanguage, DreamFormTranslation
     successDescription:
       "🏆 Rahul Trade Warrior Academy में आपके सपनों और Financial Freedom की जानकारी दर्ज कर ली गई है।",
     fillAnotherButton: "🔄 नया फॉर्म भरें",
+    telegramTitle: "📢 Free Trading Signals के लिए Telegram Community से जुड़ें!",
+    telegramDescription:
+      "रोज़ाना मार्केट अपडेट, लाइव ट्रेड सेटअप और फ्री ट्रेडिंग सिग्नल पाने के लिए अभी हमारा ऑफिशियल टेलीग्राम चैनल जॉइन करें।",
+    telegramButton: "✈️ Join Telegram Community (t.me/rahultradewarrior)",
     questions: {
       fullName: {
         label: "👤 आपका पूरा नाम?",
         placeholder: "✍️ अपना पूरा नाम लिखें",
         error: "कृपया अपना पूरा नाम दर्ज करें।",
+      },
+      email: {
+        label: "📧 आपकी Email ID?",
+        placeholder: "उदा. rahul@example.com",
+        error: "कृपया सही Email ID दर्ज करें।",
+      },
+      contactNumber: {
+        label: "📱 आपका Contact / WhatsApp नंबर?",
+        placeholder: "उदा. +91 9876543210",
+        error: "कृपया सही Contact Number दर्ज करें।",
       },
       age: {
         label: "🎂 आपकी उम्र?",
@@ -173,11 +192,25 @@ export const DREAM_FORM_TRANSLATIONS: Record<DreamLanguage, DreamFormTranslation
     successDescription:
       "🏆 Your dreams and Financial Freedom goals have been recorded at Rahul Trade Warrior Academy.",
     fillAnotherButton: "🔄 Fill Another Response",
+    telegramTitle: "📢 Join Telegram Community for Free Trading Signals!",
+    telegramDescription:
+      "Join our official Telegram channel now to get daily market updates, live trade setups, and free trading signals.",
+    telegramButton: "✈️ Join Telegram Community (t.me/rahultradewarrior)",
     questions: {
       fullName: {
         label: "👤 What is your full name?",
         placeholder: "✍️ Enter your full name",
         error: "Please enter your full name.",
+      },
+      email: {
+        label: "📧 What is your Email ID?",
+        placeholder: "e.g. rahul@example.com",
+        error: "Please enter a valid Email ID.",
+      },
+      contactNumber: {
+        label: "📱 What is your Contact / WhatsApp number?",
+        placeholder: "e.g. +91 9876543210",
+        error: "Please enter a valid Contact Number.",
       },
       age: {
         label: "🎂 What is your age?",
@@ -286,11 +319,25 @@ export const DREAM_FORM_TRANSLATIONS: Record<DreamLanguage, DreamFormTranslation
     successDescription:
       "🏆 Rahul Trade Warrior Academy-யில் உங்கள் கனவுகள் மற்றும் நிதி சுதந்திர இலக்குகள் பதிவு செய்யப்பட்டுள்ளன.",
     fillAnotherButton: "🔄 புதிய படிவம் நிரப்பவும்",
+    telegramTitle: "📢 இலவச டிரேடிங் சிக்னல்களுக்கு Telegram Community-யில் இணையுங்கள்!",
+    telegramDescription:
+      "தினசரி சந்தை தகவல்கள், நேரலை டிரேட் அமைப்புகள் மற்றும் இலவச டிரேடிங் சிக்னல்களைப் பெற எங்கள் அதிகாரப்பூர்வ டெலிகிராம் சேனலில் இணையுங்கள்.",
+    telegramButton: "✈️ Join Telegram Community (t.me/rahultradewarrior)",
     questions: {
       fullName: {
         label: "👤 உங்கள் முழுப் பெயர் என்ன?",
         placeholder: "✍️ உங்கள் முழுப் பெயரை உள்ளிடவும்",
         error: "உங்கள் முழுப் பெயரை உள்ளிடவும்.",
+      },
+      email: {
+        label: "📧 உங்கள் Email ID என்ன?",
+        placeholder: "உதா. rahul@example.com",
+        error: "சரியான Email ID-ஐ உள்ளிடவும்.",
+      },
+      contactNumber: {
+        label: "📱 உங்கள் Contact / WhatsApp எண் என்ன?",
+        placeholder: "உதா. +91 9876543210",
+        error: "சரியான Contact Number-ஐ உள்ளிடவும்.",
       },
       age: {
         label: "🎂 உங்கள் வயது என்ன?",
@@ -399,11 +446,25 @@ export const DREAM_FORM_TRANSLATIONS: Record<DreamLanguage, DreamFormTranslation
     successDescription:
       "🏆 Rahul Trade Warrior Academyలో మీ కలలు మరియు ఆర్థిక స్వేచ్ఛ లక్ష్యాలు నమోదు చేయబడ్డాయి.",
     fillAnotherButton: "🔄 మరో ఫారమ్ నింపండి",
+    telegramTitle: "📢 ఉచిత ట్రేడింగ్ సిగ్నల్స్ కోసం Telegram Communityలో చేరండి!",
+    telegramDescription:
+      "రోజువారీ మార్కెట్ అప్‌డేట్‌లు, లైవ్ ట్రేడ్ సెటప్‌లు మరియు ఉచిత ట్రేడింగ్ సిగ్నల్స్ పొందడానికి మా అధికారిక టెలిగ్రామ్ ఛానల్‌లో చేరండి.",
+    telegramButton: "✈️ Join Telegram Community (t.me/rahultradewarrior)",
     questions: {
       fullName: {
         label: "👤 మీ పూర్తి పేరు?",
         placeholder: "✍️ మీ పూర్తి పేరు రాయండి",
         error: "దయచేసి మీ పూర్తి పేరు నమోదు చేయండి.",
+      },
+      email: {
+        label: "📧 మీ Email ID?",
+        placeholder: "ఉదా. rahul@example.com",
+        error: "దయచేసి సరైన Email ID నమోదు చేయండి.",
+      },
+      contactNumber: {
+        label: "📱 మీ Contact / WhatsApp నంబర్?",
+        placeholder: "ఉదా. +91 9876543210",
+        error: "దయచేసి సరైన Contact Number నమోదు చేయండి.",
       },
       age: {
         label: "🎂 మీ వయస్సు?",
@@ -512,11 +573,25 @@ export const DREAM_FORM_TRANSLATIONS: Record<DreamLanguage, DreamFormTranslation
     successDescription:
       "🏆 Rahul Trade Warrior Academy-তে আপনার স্বপ্ন এবং আর্থিক স্বাধীনতার লক্ষ্য নথিভুক্ত করা হয়েছে।",
     fillAnotherButton: "🔄 নতুন ফর্ম পূরণ করুন",
+    telegramTitle: "📢 ফ্রি ট্রেডিং সিগন্যালের জন্য Telegram Community-তে যোগ দিন!",
+    telegramDescription:
+      "প্রতিদিনের মার্কেট আপডেট, লাইভ ট্রেড সেটআপ এবং ফ্রি ট্রেডিং সিগন্যাল পেতে এখনই আমাদের অফিসিয়াল টেলিগ্রাম চ্যানেলে যোগ দিন।",
+    telegramButton: "✈️ Join Telegram Community (t.me/rahultradewarrior)",
     questions: {
       fullName: {
         label: "👤 আপনার পুরো নাম কী?",
         placeholder: "✍️ আপনার পুরো নাম লিখুন",
         error: "অনুগ্রহ করে আপনার পুরো নাম লিখুন।",
+      },
+      email: {
+        label: "📧 আপনার Email ID কী?",
+        placeholder: "যেমন rahul@example.com",
+        error: "অনুগ্রহ করে সঠিক Email ID লিখুন।",
+      },
+      contactNumber: {
+        label: "📱 আপনার Contact / WhatsApp নম্বর কী?",
+        placeholder: "যেমন +91 9876543210",
+        error: "অনুগ্রহ করে সঠিক Contact Number লিখুন।",
       },
       age: {
         label: "🎂 আপনার বয়স কত?",

@@ -1936,6 +1936,8 @@ model CopyTradingSettlementInvoice {
 model DreamFormSubmission {
   id                    String   @id @default(cuid())
   fullName              String
+  email                 String   @default("")
+  contactNumber         String   @default("")
   age                   String
   occupation            String
   biggestDream          String

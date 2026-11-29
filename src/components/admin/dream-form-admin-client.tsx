@@ -17,6 +17,8 @@ import { deleteDreamSubmissionAction } from "@/server/actions/dream-form.actions
 export interface DreamSubmissionItem {
   id: string;
   fullName: string;
+  email: string;
+  contactNumber: string;
   age: string;
   occupation: string;
   biggestDream: string;
@@ -33,25 +35,27 @@ export interface DreamSubmissionItem {
 
 const QUESTIONS: { key: keyof DreamSubmissionItem; label: string }[] = [
   { key: "fullName", label: "1. आपका पूरा नाम?" },
-  { key: "age", label: "2. आपकी उम्र?" },
-  { key: "occupation", label: "3. आप अभी क्या करते हैं?" },
-  { key: "biggestDream", label: "4. आपका सबसे बड़ा सपना क्या है?" },
-  { key: "targetWealth", label: "5. आप कितनी संपत्ति बनाना चाहते हैं?" },
-  { key: "monthlyIncomeGoal", label: "6. आप हर महीने कितनी कमाई का लक्ष्य रखते हैं?" },
-  { key: "financialFreedomYears", label: "7. कितने साल में Financial Free" },
-  { key: "retirementAge", label: "8. आप किस उम्र में काम से रिटायर होना चाहते हैं?" },
-  { key: "biggestFear", label: "9. ट्रेडिंग में आपका सबसे बड़ा डर क्या है?" },
+  { key: "email", label: "2. Email ID" },
+  { key: "contactNumber", label: "3. Contact / WhatsApp Number" },
+  { key: "age", label: "4. आपकी उम्र?" },
+  { key: "occupation", label: "5. आप अभी क्या करते हैं?" },
+  { key: "biggestDream", label: "6. आपका सबसे बड़ा सपना क्या है?" },
+  { key: "targetWealth", label: "7. आप कितनी संपत्ति बनाना चाहते हैं?" },
+  { key: "monthlyIncomeGoal", label: "8. आप हर महीने कितनी कमाई का लक्ष्य रखते हैं?" },
+  { key: "financialFreedomYears", label: "9. कितने साल में Financial Free" },
+  { key: "retirementAge", label: "10. आप किस उम्र में काम से रिटायर होना चाहते हैं?" },
+  { key: "biggestFear", label: "11. ट्रेडिंग में आपका सबसे बड़ा डर क्या है?" },
   {
     key: "followRiskManagement",
-    label: "10. क्या आप Stop Loss और Risk Management के नियमों का पालन करेंगे?",
+    label: "12. क्या आप Stop Loss और Risk Management के नियमों का पालन करेंगे?",
   },
   {
     key: "dailyPracticeTime",
-    label: "11. क्या आप रोजाना सीखने और अभ्यास करने के लिए समय देंगे?",
+    label: "13. क्या आप रोजाना सीखने और अभ्यास करने के लिए समय देंगे?",
   },
   {
     key: "selfPromise",
-    label: "12. अपने सपने पूरे करने के लिए आप खुद से क्या वादा करते हैं?",
+    label: "14. अपने सपने पूरे करने के लिए आप खुद से क्या वादा करते हैं?",
   },
 ];
 
@@ -104,6 +108,8 @@ export function DreamFormAdminClient({
       if (!q) return true;
       const text = [
         item.fullName,
+        item.email,
+        item.contactNumber,
         item.biggestDream,
         item.occupation,
         item.biggestFear,
@@ -304,6 +310,7 @@ export function DreamFormAdminClient({
               <thead className="border-b border-border bg-muted/40 text-xs uppercase text-muted-foreground">
                 <tr>
                   <th className="px-4 py-3 font-semibold">नाम</th>
+                  <th className="px-4 py-3 font-semibold">Email / संपर्क</th>
                   <th className="px-4 py-3 font-semibold">उम्र</th>
                   <th className="px-4 py-3 font-semibold">व्यवसाय</th>
                   <th className="px-4 py-3 font-semibold">सबसे बड़ा सपना</th>
@@ -320,6 +327,10 @@ export function DreamFormAdminClient({
                   <tr key={item.id} className="hover:bg-muted/30 transition-colors">
                     <td className="px-4 py-3 font-semibold text-foreground whitespace-nowrap">
                       {item.fullName}
+                    </td>
+                    <td className="px-4 py-3 text-xs text-muted-foreground whitespace-nowrap">
+                      <div>{item.email || "—"}</div>
+                      <div className="text-foreground font-medium">{item.contactNumber || "—"}</div>
                     </td>
                     <td className="px-4 py-3 text-muted-foreground whitespace-nowrap">
                       {item.age}

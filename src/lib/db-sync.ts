@@ -1305,6 +1305,8 @@ export async function ensureDatabaseSchemaSync(force = false): Promise<void> {
       CREATE TABLE IF NOT EXISTS "dream_form_submissions" (
         "id" TEXT PRIMARY KEY,
         "fullName" TEXT NOT NULL,
+        "email" TEXT NOT NULL DEFAULT '',
+        "contactNumber" TEXT NOT NULL DEFAULT '',
         "age" TEXT NOT NULL,
         "occupation" TEXT NOT NULL,
         "biggestDream" TEXT NOT NULL,
@@ -1320,6 +1322,8 @@ export async function ensureDatabaseSchemaSync(force = false): Promise<void> {
         "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
         "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
       );
+      ALTER TABLE "dream_form_submissions" ADD COLUMN IF NOT EXISTS "email" TEXT NOT NULL DEFAULT '';
+      ALTER TABLE "dream_form_submissions" ADD COLUMN IF NOT EXISTS "contactNumber" TEXT NOT NULL DEFAULT '';
     `);
   } catch {
     // ignore

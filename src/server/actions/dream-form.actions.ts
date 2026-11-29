@@ -9,6 +9,8 @@ import { resolveCurrentEnvironment } from "@/lib/env-context";
 
 const dreamFormSchema = z.object({
   fullName: z.string().trim().min(1, "कृपया अपना पूरा नाम दर्ज करें।").max(200),
+  email: z.string().trim().email("कृपया सही Email ID दर्ज करें।").max(200),
+  contactNumber: z.string().trim().min(7, "कृपया सही Contact Number दर्ज करें।").max(30),
   age: z.string().trim().min(1, "कृपया अपनी उम्र दर्ज करें।").max(50),
   occupation: z.string().trim().min(1, "कृपया एक विकल्प चुनें।").max(100),
   biggestDream: z.string().trim().min(1, "कृपया अपना सबसे बड़ा सपना लिखें।").max(500),

@@ -14,6 +14,8 @@ export default async function AdminDreamFormPage() {
   const serialized = submissions.map((s) => ({
     id: s.id,
     fullName: s.fullName,
+    email: s.email,
+    contactNumber: s.contactNumber,
     age: s.age,
     occupation: s.occupation,
     biggestDream: s.biggestDream,
