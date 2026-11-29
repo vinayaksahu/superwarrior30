@@ -3,10 +3,7 @@
 import { useState, useMemo, useEffect } from "react";
 import { CheckCircle2, Loader2, Camera, X } from "lucide-react";
 import { toast } from "sonner";
-import {
-  submitDreamFormAction,
-  type DreamFormInput,
-} from "@/server/actions/dream-form.actions";
+import { type DreamFormInput } from "@/server/actions/dream-form.actions";
 import { DreamCardGenerator } from "@/components/public/dream-card-generator";
 import {
   DREAM_LANGUAGES,
@@ -190,8 +187,13 @@ export function DreamForm() {
 
     setIsPending(true);
     try {
-      const res = await submitDreamFormAction(formData);
-      if (res.success) {
+      const response = await fetch("/api/dream-form", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(formData),
+      });
+      const res = await response.json();
+      if (response.ok && res.success) {
         setIsSubmitted(true);
         setIsCardModalOpen(true);
         toast.success(t.successTitle);
