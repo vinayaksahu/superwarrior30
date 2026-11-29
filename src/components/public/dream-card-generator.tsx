@@ -18,15 +18,35 @@ const CARD_W = 1024;
 const CARD_H = 682;
 const SCALE = 2;
 
+function roundRectPath(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r: number
+) {
+  const radius = Math.min(r, w / 2, h / 2);
+  ctx.beginPath();
+  ctx.moveTo(x + radius, y);
+  ctx.arcTo(x + w, y, x + w, y + h, radius);
+  ctx.arcTo(x + w, y + h, x, y + h, radius);
+  ctx.arcTo(x, y + h, x, y, radius);
+  ctx.arcTo(x, y, x + w, y, radius);
+  ctx.closePath();
+}
+
 function drawFitText(
   ctx: CanvasRenderingContext2D,
   text: string,
   x: number,
   y: number,
   maxWidth: number,
-  initialSize = 15,
+  initialSize = 16,
   minSize = 10,
-  align: CanvasTextAlign = "center"
+  align: CanvasTextAlign = "left",
+  weight = "700",
+  italic = false
 ) {
   const clean = text.trim();
   if (!clean) return;
@@ -34,23 +54,73 @@ function drawFitText(
   ctx.textAlign = align;
   ctx.textBaseline = "middle";
   while (size > minSize) {
-    ctx.font = `700 ${size}px "Noto Sans Devanagari", "Plus Jakarta Sans", system-ui, sans-serif`;
+    ctx.font = `${italic ? "italic " : ""}${weight} ${size}px "Noto Sans Devanagari", "Plus Jakarta Sans", system-ui, sans-serif`;
     if (ctx.measureText(clean).width <= maxWidth) break;
     size -= 1;
   }
   ctx.fillText(clean, x, y, maxWidth);
 }
 
-function drawCheckmark(ctx: CanvasRenderingContext2D, x: number, y: number) {
+function drawWrappedText(
+  ctx: CanvasRenderingContext2D,
+  text: string,
+  centerX: number,
+  centerY: number,
+  maxWidth: number,
+  lineHeight: number,
+  fontSize = 14,
+  italic = false
+) {
+  const words = text.trim().split(/\s+/);
+  if (!words.length) return;
+  ctx.font = `${italic ? "italic " : ""}700 ${fontSize}px "Noto Sans Devanagari", "Plus Jakarta Sans", system-ui, sans-serif`;
+  ctx.textAlign = "center";
+  ctx.textBaseline = "middle";
+
+  const lines: string[] = [];
+  let current = "";
+  for (const word of words) {
+    const test = current ? `${current} ${word}` : word;
+    if (ctx.measureText(test).width > maxWidth && current) {
+      lines.push(current);
+      current = word;
+    } else {
+      current = test;
+    }
+  }
+  if (current) lines.push(current);
+
+  const displayLines = lines.slice(0, 2);
+  if (lines.length > 2) {
+    displayLines[1] = displayLines[1].slice(0, Math.max(0, displayLines[1].length - 3)) + "...";
+  }
+
+  const totalH = (displayLines.length - 1) * lineHeight;
+  const startY = centerY - totalH / 2;
+  displayLines.forEach((line, idx) => {
+    ctx.fillText(line, centerX, startY + idx * lineHeight, maxWidth);
+  });
+}
+
+function drawGoldCard(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  r = 12,
+  fill = "rgba(9, 13, 24, 0.9)"
+) {
   ctx.save();
-  ctx.strokeStyle = "#059669";
-  ctx.lineWidth = 2.6;
-  ctx.lineCap = "round";
-  ctx.lineJoin = "round";
-  ctx.beginPath();
-  ctx.moveTo(x - 4, y + 0.5);
-  ctx.lineTo(x - 1, y + 4);
-  ctx.lineTo(x + 5, y - 4);
+  roundRectPath(ctx, x, y, w, h, r);
+  ctx.fillStyle = fill;
+  ctx.fill();
+  const grad = ctx.createLinearGradient(x, y, x + w, y + h);
+  grad.addColorStop(0, "#fbbf24");
+  grad.addColorStop(0.5, "#fef08a");
+  grad.addColorStop(1, "#d97706");
+  ctx.lineWidth = 1.8;
+  ctx.strokeStyle = grad;
   ctx.stroke();
   ctx.restore();
 }
@@ -89,29 +159,144 @@ export function DreamCardGenerator({
         });
 
       try {
-        const templateImg = await loadImg("/images/dream-card-template.jpg");
-        if (cancelled) return;
-
         ctx.save();
         ctx.scale(SCALE, SCALE);
-        ctx.drawImage(templateImg, 0, 0, CARD_W, CARD_H);
 
-        // 1. Optional User Photo inside YOUR PHOTO HERE frame
+        // 1. Deep Obsidian-Navy Luxury Background
+        const bgGrad = ctx.createLinearGradient(0, 0, CARD_W, CARD_H);
+        bgGrad.addColorStop(0, "#050811");
+        bgGrad.addColorStop(0.5, "#0b1326");
+        bgGrad.addColorStop(1, "#060913");
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, CARD_W, CARD_H);
+
+        // Warm golden radial glow behind center & right
+        const glow = ctx.createRadialGradient(540, 260, 40, 540, 260, 480);
+        glow.addColorStop(0, "rgba(245, 158, 11, 0.22)");
+        glow.addColorStop(0.6, "rgba(217, 119, 6, 0.06)");
+        glow.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = glow;
+        ctx.fillRect(0, 0, CARD_W, CARD_H);
+
+        // Subtle left-side blue candlestick bars
+        ctx.save();
+        const candles = [
+          { x: 25, y: 120, h: 110, c: "rgba(56, 189, 248, 0.16)" },
+          { x: 50, y: 95, h: 150, c: "rgba(56, 189, 248, 0.12)" },
+          { x: 75, y: 140, h: 120, c: "rgba(56, 189, 248, 0.15)" },
+          { x: 215, y: 110, h: 130, c: "rgba(56, 189, 248, 0.14)" },
+        ];
+        candles.forEach((cd) => {
+          ctx.fillStyle = cd.c;
+          ctx.fillRect(cd.x, cd.y, 12, cd.h);
+          ctx.fillRect(cd.x + 5, cd.y - 18, 2, cd.h + 36);
+        });
+        ctx.restore();
+
+        // 2. Blend Luxury Villa & Car from template onto right side
+        try {
+          const templateImg = await loadImg("/images/dream-card-template.jpg");
+          if (!cancelled) {
+            ctx.save();
+            roundRectPath(ctx, 595, 130, 420, 295, 18);
+            ctx.clip();
+            ctx.drawImage(templateImg, 600, 125, 420, 305, 595, 130, 420, 295);
+            // Soft left & bottom fade into dark background
+            const fadeLeft = ctx.createLinearGradient(595, 0, 690, 0);
+            fadeLeft.addColorStop(0, "#080d1a");
+            fadeLeft.addColorStop(1, "rgba(8, 13, 26, 0)");
+            ctx.fillStyle = fadeLeft;
+            ctx.fillRect(595, 130, 110, 295);
+
+            const fadeBottom = ctx.createLinearGradient(0, 370, 0, 425);
+            fadeBottom.addColorStop(0, "rgba(8, 13, 26, 0)");
+            fadeBottom.addColorStop(1, "#070b16");
+            ctx.fillStyle = fadeBottom;
+            ctx.fillRect(595, 370, 420, 55);
+            ctx.restore();
+          }
+        } catch {
+          // Continue even if template image fails
+        }
+
+        // 3. Top Header: Crown + RTWA, Title, Ribbon, Tagline
+        ctx.save();
+        ctx.font = "36px serif";
+        ctx.textAlign = "center";
+        ctx.fillText("👑", 66, 48);
+        ctx.fillStyle = "#fde047";
+        ctx.font = "800 13px sans-serif";
+        ctx.fillText("RTWA", 66, 72);
+        ctx.restore();
+
+        // RAHUL TRADE WARRIOR ACADEMY
+        ctx.save();
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = '800 30px "Plus Jakarta Sans", system-ui, sans-serif';
+        const titleGrad = ctx.createLinearGradient(250, 14, 770, 46);
+        titleGrad.addColorStop(0, "#ffffff");
+        titleGrad.addColorStop(0.45, "#fde047");
+        titleGrad.addColorStop(1, "#f59e0b");
+        ctx.fillStyle = titleGrad;
+        ctx.fillText("RAHUL TRADE WARRIOR ACADEMY", 512, 28);
+
+        ctx.fillStyle = "#e2e8f0";
+        ctx.font = '700 15px "Plus Jakarta Sans", system-ui, sans-serif';
+        ctx.fillText("SUPER WARRIOR 30", 512, 54);
+        ctx.restore();
+
+        // Gold Ribbon: MY DREAM CARD
+        ctx.save();
+        const ribbonGrad = ctx.createLinearGradient(310, 68, 714, 112);
+        ribbonGrad.addColorStop(0, "#d97706");
+        ribbonGrad.addColorStop(0.5, "#fde047");
+        ribbonGrad.addColorStop(1, "#d97706");
+        roundRectPath(ctx, 312, 68, 400, 42, 8);
+        ctx.fillStyle = ribbonGrad;
+        ctx.fill();
+        ctx.strokeStyle = "#fef08a";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+
+        ctx.fillStyle = "#0f172a";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.font = '900 24px "Plus Jakarta Sans", system-ui, sans-serif';
+        ctx.fillText("MY DREAM CARD", 512, 90);
+
+        ctx.fillStyle = "#f8fafc";
+        ctx.font = 'italic 600 16px Georgia, serif';
+        ctx.fillText("My Financial Freedom Journey", 512, 126);
+        ctx.restore();
+
+        // Top-right tagline
+        ctx.save();
+        ctx.fillStyle = "#fde047";
+        ctx.textAlign = "right";
+        ctx.font = 'italic 700 18px Georgia, serif';
+        ctx.fillText("Dream Big...", 975, 92);
+        ctx.fillText("Trade Smart...", 990, 114);
+        ctx.fillText("Achieve More...", 996, 136);
+        ctx.restore();
+
+        // 4. Left Portrait + Gold Ribbon Nameplate + Age Pill
+        const px = 28;
+        const py = 92;
+        const pw = 216;
+        const ph = 266;
+        drawGoldCard(ctx, px, py, pw, ph, 16, "#0f172a");
+
         if (photoDataUrl) {
           try {
             const userImg = await loadImg(photoDataUrl);
             if (!cancelled) {
-              const fx = 28;
-              const fy = 85;
-              const fw = 183;
-              const fh = 192;
               ctx.save();
-              ctx.beginPath();
-              ctx.rect(fx, fy, fw, fh);
+              roundRectPath(ctx, px + 3, py + 3, pw - 6, ph - 6, 14);
               ctx.clip();
 
               const imgRatio = userImg.width / userImg.height;
-              const boxRatio = fw / fh;
+              const boxRatio = (pw - 6) / (ph - 6);
               let sx = 0;
               let sy = 0;
               let sw = userImg.width;
@@ -123,65 +308,252 @@ export function DreamCardGenerator({
                 sh = userImg.width / boxRatio;
                 sy = (userImg.height - sh) / 2;
               }
-              ctx.drawImage(userImg, sx, sy, sw, sh, fx, fy, fw, fh);
+              ctx.drawImage(userImg, sx, sy, sw, sh, px + 3, py + 3, pw - 6, ph - 6);
               ctx.restore();
             }
           } catch {
-            // Keep default silhouette if user image fails
+            // Fallback silhouette
           }
+        } else {
+          // Clean golden-lit silhouette avatar
+          ctx.save();
+          ctx.fillStyle = "#1e293b";
+          ctx.beginPath();
+          ctx.arc(px + pw / 2, py + 98, 44, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.beginPath();
+          ctx.arc(px + pw / 2, py + 230, 82, Math.PI, 0);
+          ctx.fill();
+          ctx.restore();
         }
 
-        ctx.fillStyle = "#0f172a";
-
-        // 2. Student Name & Age
-        drawFitText(ctx, data.fullName, 118, 360, 190, 15, 10, "center");
-        drawFitText(ctx, data.age, 142, 403, 105, 14, 10, "center");
-
-        // 3. My Biggest Dream
-        drawFitText(ctx, data.biggestDream, 420, 236, 330, 16, 10, "center");
-
-        // 4. Wealth Goal & Monthly Income (strip leading ₹ since template already prints ₹)
-        const wealthText = data.targetWealth.replace(/^₹\s*/, "");
-        const incomeText = data.monthlyIncomeGoal.replace(/^₹\s*/, "");
-        drawFitText(ctx, wealthText, 478, 294, 110, 14, 10, "left");
-        drawFitText(ctx, incomeText, 478, 340, 110, 14, 10, "left");
-
-        // 5. Financial Freedom Years checkbox
-        const yearsNum = parseInt(data.financialFreedomYears.replace(/[^\d]/g, ""), 10);
-        if (yearsNum === 1) drawCheckmark(ctx, 459, 384);
-        else if (yearsNum === 3) drawCheckmark(ctx, 527, 384);
-        else if (yearsNum === 5) drawCheckmark(ctx, 459, 403);
-        else if (yearsNum >= 10) drawCheckmark(ctx, 527, 403);
-        else if (yearsNum > 0 && yearsNum < 3) drawCheckmark(ctx, 459, 384);
-        else if (yearsNum > 3 && yearsNum < 5) drawCheckmark(ctx, 527, 384);
-        else if (yearsNum > 5 && yearsNum < 10) drawCheckmark(ctx, 459, 403);
-
-        // 6. Middle 4 boxes: Dream Car, Dream House, Places to Visit, Life After Financial Freedom
-        drawFitText(ctx, data.dreamCar || "—", 121, 479, 195, 13, 9, "center");
-        drawFitText(ctx, data.dreamHouse || "—", 367, 479, 205, 13, 9, "center");
-        drawFitText(ctx, data.placesToVisit || "—", 616, 479, 205, 13, 9, "center");
-        drawFitText(ctx, data.lifeAfterFreedom || "—", 876, 479, 225, 13, 9, "center");
-
-        // 7. Biggest Fear checkbox
-        if (data.biggestFear === "Loss होने का डर") drawCheckmark(ctx, 29, 577);
-        else if (data.biggestFear === "Capital खत्म होने का डर") drawCheckmark(ctx, 147, 577);
-        else if (data.biggestFear === "गलत Entry का डर") drawCheckmark(ctx, 29, 601);
-        else if (data.biggestFear === "Psychology Control नहीं होना") drawCheckmark(ctx, 147, 601);
-
-        // 8. Signature on My Promise To Myself
+        // Gold Name Ribbon overlapping portrait bottom
+        const nameRibGrad = ctx.createLinearGradient(18, 342, 254, 384);
+        nameRibGrad.addColorStop(0, "#d97706");
+        nameRibGrad.addColorStop(0.5, "#fde047");
+        nameRibGrad.addColorStop(1, "#d97706");
         ctx.save();
+        roundRectPath(ctx, 18, 342, 236, 40, 8);
+        ctx.fillStyle = nameRibGrad;
+        ctx.fill();
+        ctx.strokeStyle = "#fef08a";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
         ctx.fillStyle = "#0f172a";
-        ctx.font = 'italic 700 16px Georgia, "Times New Roman", serif';
-        ctx.textAlign = "left";
-        ctx.textBaseline = "middle";
-        ctx.fillText(data.fullName.trim(), 474, 619, 155);
+        drawFitText(ctx, `★  ${data.fullName}  ★`, 136, 362, 218, 17, 11, "center", "800");
         ctx.restore();
 
-        // 9. My Learning Plan checkboxes
-        drawCheckmark(ctx, 747, 562);
-        drawCheckmark(ctx, 747, 580);
-        drawCheckmark(ctx, 747, 599);
-        drawCheckmark(ctx, 747, 617);
+        // Age Pill
+        drawGoldCard(ctx, 42, 388, 188, 30, 8, "#0b1120");
+        ctx.fillStyle = "#f8fafc";
+        drawFitText(ctx, `Age : ${data.age}`, 136, 403, 170, 14, 10, "center", "700");
+
+        // 5. Center 4 Dark-Gold Cards
+        const centerCards = [
+          {
+            y: 146,
+            icon: "🎯",
+            label: "My Biggest Dream",
+            value: data.biggestDream,
+          },
+          {
+            y: 214,
+            icon: "💰",
+            label: "My Wealth Goal",
+            value: data.targetWealth.startsWith("₹")
+              ? data.targetWealth
+              : `₹ ${data.targetWealth}`,
+          },
+          {
+            y: 282,
+            icon: "📅",
+            label: "Monthly Income Target",
+            value: data.monthlyIncomeGoal.startsWith("₹")
+              ? data.monthlyIncomeGoal
+              : `₹ ${data.monthlyIncomeGoal}`,
+          },
+          {
+            y: 350,
+            icon: "🕒",
+            label: "Financial Freedom In",
+            value: data.financialFreedomYears,
+          },
+        ];
+
+        centerCards.forEach((c) => {
+          drawGoldCard(ctx, 272, c.y, 316, 58, 12);
+          // Icon circle
+          ctx.save();
+          ctx.beginPath();
+          ctx.arc(306, c.y + 29, 20, 0, Math.PI * 2);
+          ctx.fillStyle = "#1e293b";
+          ctx.fill();
+          ctx.lineWidth = 1.5;
+          ctx.strokeStyle = "#fbbf24";
+          ctx.stroke();
+          ctx.font = "20px serif";
+          ctx.textAlign = "center";
+          ctx.textBaseline = "middle";
+          ctx.fillText(c.icon, 306, c.y + 30);
+          ctx.restore();
+
+          ctx.fillStyle = "#fbbf24";
+          drawFitText(ctx, c.label, 338, c.y + 18, 238, 12, 10, "left", "700");
+          ctx.fillStyle = "#ffffff";
+          drawFitText(ctx, c.value, 338, c.y + 40, 238, 18, 11, "left", "800");
+        });
+
+        // 6. Right Gold Pill under Car: Dream Car & Dream House
+        ctx.save();
+        const pillGrad = ctx.createLinearGradient(650, 392, 996, 444);
+        pillGrad.addColorStop(0, "#f59e0b");
+        pillGrad.addColorStop(0.5, "#fde047");
+        pillGrad.addColorStop(1, "#f59e0b");
+        roundRectPath(ctx, 650, 392, 346, 52, 12);
+        ctx.fillStyle = pillGrad;
+        ctx.fill();
+        ctx.strokeStyle = "#fef08a";
+        ctx.lineWidth = 1.5;
+        ctx.stroke();
+        ctx.fillStyle = "#0f172a";
+        drawFitText(
+          ctx,
+          `Dream Car : ${data.dreamCar?.trim() || "Dream Car"}`,
+          823,
+          408,
+          324,
+          14,
+          10,
+          "center",
+          "800"
+        );
+        drawFitText(
+          ctx,
+          `Dream House : ${data.dreamHouse?.trim() || "Luxury Home"}`,
+          823,
+          429,
+          324,
+          14,
+          10,
+          "center",
+          "800"
+        );
+        ctx.restore();
+
+        // 7. 3-Column Row: Places to Visit | My Biggest Fear | My Learning Plan
+        const rowY = 456;
+        const rowH = 104;
+
+        // Col 1: Places to Visit
+        drawGoldCard(ctx, 24, rowY, 314, rowH, 12, "#ffffff");
+        ctx.save();
+        roundRectPath(ctx, 25, rowY + 1, 312, 30, 10);
+        ctx.fillStyle = "#0f172a";
+        ctx.fill();
+        ctx.fillStyle = "#fde047";
+        drawFitText(ctx, "📍 Places to Visit", 181, rowY + 16, 290, 13, 10, "center", "800");
+        ctx.fillStyle = "#0f172a";
+        drawWrappedText(
+          ctx,
+          data.placesToVisit?.trim() || "Dream Destinations",
+          181,
+          rowY + 66,
+          285,
+          18,
+          14
+        );
+        ctx.restore();
+
+        // Col 2: My Biggest Fear
+        drawGoldCard(ctx, 355, rowY, 314, rowH, 12, "#ffffff");
+        ctx.save();
+        roundRectPath(ctx, 356, rowY + 1, 312, 30, 10);
+        ctx.fillStyle = "#0f172a";
+        ctx.fill();
+        ctx.fillStyle = "#fde047";
+        drawFitText(ctx, "⚠️ My Biggest Fear", 512, rowY + 16, 290, 13, 10, "center", "800");
+        ctx.fillStyle = "#0f172a";
+        drawWrappedText(ctx, data.biggestFear, 512, rowY + 66, 285, 18, 14);
+        ctx.restore();
+
+        // Col 3: My Learning Plan
+        drawGoldCard(ctx, 686, rowY, 314, rowH, 12, "#ffffff");
+        ctx.save();
+        roundRectPath(ctx, 687, rowY + 1, 312, 30, 10);
+        ctx.fillStyle = "#0f172a";
+        ctx.fill();
+        ctx.fillStyle = "#fde047";
+        drawFitText(ctx, "🎓 My Learning Plan", 843, rowY + 16, 290, 13, 10, "center", "800");
+        ctx.fillStyle = "#0f172a";
+        ctx.textAlign = "left";
+        ctx.font = '700 12px "Plus Jakarta Sans", system-ui, sans-serif';
+        ctx.fillText("✅  Technical Analysis", 740, rowY + 48);
+        ctx.fillText("✅  Risk Management", 740, rowY + 68);
+        ctx.fillText("✅  Trading Psychology & Consistency", 740, rowY + 88);
+        ctx.restore();
+
+        // 8. Bottom Row: Tagline | My Promise to Myself | Brand
+        ctx.save();
+        ctx.fillStyle = "#fde047";
+        ctx.textAlign = "center";
+        ctx.font = 'italic 700 16px Georgia, serif';
+        ctx.fillText("Dream big...", 112, 594);
+        ctx.fillText("Stay Consistent...", 112, 616);
+        ctx.restore();
+
+        drawGoldCard(ctx, 218, 572, 560, 68, 12, "rgba(9, 13, 24, 0.94)");
+        ctx.save();
+        ctx.fillStyle = "#fde047";
+        drawFitText(ctx, "🤝  My Promise to Myself", 498, 590, 520, 14, 11, "center", "800");
+        ctx.fillStyle = "#ffffff";
+        drawWrappedText(
+          ctx,
+          data.selfPromise || "I will learn, follow discipline, manage risk and achieve my dreams.",
+          498,
+          618,
+          520,
+          16,
+          13,
+          true
+        );
+        ctx.restore();
+
+        ctx.save();
+        ctx.fillStyle = "#ef4444";
+        roundRectPath(ctx, 876, 582, 32, 22, 6);
+        ctx.fill();
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.moveTo(889, 588);
+        ctx.lineTo(889, 598);
+        ctx.lineTo(898, 593);
+        ctx.closePath();
+        ctx.fill();
+        ctx.fillStyle = "#f8fafc";
+        drawFitText(ctx, "Rahul Trade Warrior Academy", 892, 618, 215, 13, 10, "center", "700");
+        ctx.restore();
+
+        // 9. Footer Disclaimer
+        ctx.save();
+        roundRectPath(ctx, 112, 650, 800, 22, 6);
+        ctx.fillStyle = "rgba(15, 23, 42, 0.9)";
+        ctx.fill();
+        ctx.strokeStyle = "rgba(251, 191, 36, 0.45)";
+        ctx.lineWidth = 1;
+        ctx.stroke();
+        ctx.fillStyle = "#fde047";
+        drawFitText(
+          ctx,
+          "Note: Trading mein profit ya financial freedom ki koi guarantee nahi hai. Risk Management hi safalta ki kunji hai.",
+          512,
+          661,
+          780,
+          11,
+          9,
+          "center",
+          "600"
+        );
+        ctx.restore();
 
         ctx.restore();
 
@@ -238,13 +610,13 @@ export function DreamCardGenerator({
       if (navigator.share) {
         await navigator.share({
           title: "My Dream Card — Rahul Trade Warrior Academy",
-          text: `Check out my Financial Freedom Dream Card! Create yours:`,
+          text: "Check out my Financial Freedom Dream Card! Create yours:",
           url: window.location.href,
         });
         return;
       }
     } catch {
-      // User cancelled share or unsupported; fall back to download + WhatsApp
+      // Fall back to download + WhatsApp share
     }
 
     handleDownload();
