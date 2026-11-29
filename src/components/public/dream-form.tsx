@@ -1,7 +1,7 @@
 "use client";
 
-import { useState } from "react";
-import { CheckCircle2, Loader2, Send, RotateCcw, Sparkles, Languages } from "lucide-react";
+import { useState, useMemo } from "react";
+import { CheckCircle2, Loader2 } from "lucide-react";
 import { toast } from "sonner";
 import {
   submitDreamFormAction,
@@ -91,6 +91,15 @@ export function DreamForm() {
   const t = DREAM_FORM_TRANSLATIONS[lang];
   const q = t.questions;
 
+  const answeredCount = useMemo(
+    () =>
+      (Object.keys(INITIAL_STATE) as (keyof DreamFormInput)[]).filter(
+        (key) => formData[key].trim().length > 0
+      ).length,
+    [formData]
+  );
+  const progressPct = Math.round((answeredCount / 12) * 100);
+
   const updateField = (key: keyof DreamFormInput, value: string) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
     if (errors[key]) {
@@ -140,8 +149,7 @@ export function DreamForm() {
       {/* Hero with Language Switcher */}
       <section className="py-12 border-b border-border/40 bg-gradient-to-b from-amber-500/10 via-muted/20 to-background">
         <div className="container mx-auto px-4 max-w-3xl text-center space-y-4">
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 border border-amber-500/30 px-3.5 py-1 text-xs font-bold text-amber-500">
-            <Sparkles className="h-3.5 w-3.5" />
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 border border-amber-500/30 px-4 py-1.5 text-xs font-bold text-amber-500 shadow-sm">
             <span>{t.academyName}</span>
           </div>
           <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-foreground">
@@ -154,7 +162,6 @@ export function DreamForm() {
           {/* Language Switcher */}
           <div className="pt-2 flex flex-col items-center gap-2">
             <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
-              <Languages className="h-3.5 w-3.5 text-amber-500" />
               <span>{t.languageLabel}</span>
             </span>
             <div className="flex flex-wrap items-center justify-center gap-2">
@@ -200,12 +207,26 @@ export function DreamForm() {
                 }}
                 className="inline-flex items-center gap-2 rounded-xl border border-border bg-background px-5 py-2.5 text-sm font-semibold text-foreground hover:bg-muted transition-colors cursor-pointer"
               >
-                <RotateCcw className="h-4 w-4" />
                 {t.fillAnotherButton}
               </button>
             </div>
           ) : (
             <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+              {/* Live Progress Bar */}
+              <div className="rounded-2xl border border-border bg-card/90 backdrop-blur p-4 shadow-sm space-y-2">
+                <div className="flex items-center justify-between text-xs font-bold">
+                  <span className="text-muted-foreground">
+                    📊 {t.progressLabel}: {answeredCount} / 12
+                  </span>
+                  <span className="text-amber-500">{progressPct}%</span>
+                </div>
+                <div className="h-2 w-full rounded-full bg-muted overflow-hidden">
+                  <div
+                    className="h-full rounded-full bg-gradient-to-r from-amber-500 to-yellow-400 transition-all duration-300"
+                    style={{ width: `${progressPct}%` }}
+                  />
+                </div>
+              </div>
               {/* 1 */}
               <div
                 className={`rounded-2xl border bg-card p-5 sm:p-6 shadow-sm space-y-3 ${
@@ -528,7 +549,7 @@ export function DreamForm() {
                 <button
                   type="submit"
                   disabled={isPending}
-                  className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-6 py-3 text-sm font-bold text-slate-950 shadow-md hover:bg-amber-400 disabled:opacity-60 transition-colors cursor-pointer"
+                  className="inline-flex items-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-yellow-400 px-6 py-3 text-sm font-bold text-slate-950 shadow-md hover:from-amber-400 hover:to-yellow-300 disabled:opacity-60 transition-all cursor-pointer"
                 >
                   {isPending ? (
                     <>
@@ -536,10 +557,7 @@ export function DreamForm() {
                       {t.submittingButton}
                     </>
                   ) : (
-                    <>
-                      <Send className="h-4 w-4" />
-                      {t.submitButton}
-                    </>
+                    t.submitButton
                   )}
                 </button>
               </div>
