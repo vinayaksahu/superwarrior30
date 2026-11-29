@@ -193,31 +193,70 @@ export function DreamCardGenerator({
         });
         ctx.restore();
 
-        // 2. Blend Luxury Villa & Car from template onto right side
+        // 2. Blend Luxury Villa & Car from template onto right side (crop below template's top-right text so nothing overlaps!)
         try {
           const templateImg = await loadImg("/images/dream-card-template.jpg");
           if (!cancelled) {
             ctx.save();
-            roundRectPath(ctx, 595, 130, 420, 295, 18);
+            roundRectPath(ctx, 595, 165, 424, 255, 18);
             ctx.clip();
-            ctx.drawImage(templateImg, 600, 125, 420, 305, 595, 130, 420, 295);
-            // Soft left & bottom fade into dark background
-            const fadeLeft = ctx.createLinearGradient(595, 0, 690, 0);
+            ctx.drawImage(templateImg, 610, 175, 414, 250, 595, 165, 424, 255);
+            // Soft top, left & bottom fade into dark background
+            const fadeTop = ctx.createLinearGradient(0, 165, 0, 205);
+            fadeTop.addColorStop(0, "#080d1a");
+            fadeTop.addColorStop(1, "rgba(8, 13, 26, 0)");
+            ctx.fillStyle = fadeTop;
+            ctx.fillRect(595, 165, 424, 42);
+
+            const fadeLeft = ctx.createLinearGradient(595, 0, 695, 0);
             fadeLeft.addColorStop(0, "#080d1a");
             fadeLeft.addColorStop(1, "rgba(8, 13, 26, 0)");
             ctx.fillStyle = fadeLeft;
-            ctx.fillRect(595, 130, 110, 295);
+            ctx.fillRect(595, 165, 110, 255);
 
-            const fadeBottom = ctx.createLinearGradient(0, 370, 0, 425);
+            const fadeBottom = ctx.createLinearGradient(0, 375, 0, 420);
             fadeBottom.addColorStop(0, "rgba(8, 13, 26, 0)");
             fadeBottom.addColorStop(1, "#070b16");
             ctx.fillStyle = fadeBottom;
-            ctx.fillRect(595, 370, 420, 55);
+            ctx.fillRect(595, 375, 424, 45);
             ctx.restore();
           }
         } catch {
           // Continue even if template image fails
         }
+
+        // Top-right glowing candlestick chart + upward golden arrow (like Image 2)
+        ctx.save();
+        const topCandles = [
+          { x: 830, y: 50, h: 24, color: "#10b981" },
+          { x: 848, y: 40, h: 28, color: "#10b981" },
+          { x: 866, y: 44, h: 20, color: "#ef4444" },
+          { x: 884, y: 30, h: 30, color: "#10b981" },
+          { x: 902, y: 24, h: 26, color: "#10b981" },
+          { x: 920, y: 28, h: 18, color: "#ef4444" },
+          { x: 938, y: 16, h: 28, color: "#10b981" },
+          { x: 956, y: 10, h: 26, color: "#10b981" },
+        ];
+        topCandles.forEach((tc) => {
+          ctx.fillStyle = tc.color;
+          ctx.fillRect(tc.x, tc.y, 9, tc.h);
+          ctx.fillRect(tc.x + 4, tc.y - 6, 1.5, tc.h + 12);
+        });
+        ctx.strokeStyle = "#fde047";
+        ctx.lineWidth = 3;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(820, 74);
+        ctx.quadraticCurveTo(905, 58, 982, 16);
+        ctx.stroke();
+        ctx.fillStyle = "#fde047";
+        ctx.beginPath();
+        ctx.moveTo(986, 13);
+        ctx.lineTo(972, 14);
+        ctx.lineTo(980, 26);
+        ctx.closePath();
+        ctx.fill();
+        ctx.restore();
 
         // 3. Top Header: Crown + RTWA, Title, Ribbon, Tagline
         ctx.save();
@@ -270,14 +309,14 @@ export function DreamCardGenerator({
         ctx.fillText("My Financial Freedom Journey", 512, 126);
         ctx.restore();
 
-        // Top-right tagline
+        // Top-right tagline (cleanly positioned below candlesticks, above villa)
         ctx.save();
         ctx.fillStyle = "#fde047";
         ctx.textAlign = "right";
         ctx.font = 'italic 700 18px Georgia, serif';
-        ctx.fillText("Dream Big...", 975, 92);
-        ctx.fillText("Trade Smart...", 990, 114);
-        ctx.fillText("Achieve More...", 996, 136);
+        ctx.fillText("Dream Big...", 972, 102);
+        ctx.fillText("Trade Smart...", 986, 124);
+        ctx.fillText("Achieve More...", 994, 146);
         ctx.restore();
 
         // 4. Left Portrait + Gold Ribbon Nameplate + Age Pill
@@ -440,18 +479,26 @@ export function DreamCardGenerator({
         );
         ctx.restore();
 
-        // 7. 3-Column Row: Places to Visit | My Biggest Fear | My Learning Plan
+        // 7. 3-Column Row: Places to Visit | My Biggest Fear | My Learning Plan (Gold Gradient Headers like Image 2)
         const rowY = 456;
         const rowH = 104;
+
+        const drawColHeader = (hx: number, hy: number, hw: number, text: string) => {
+          const hGrad = ctx.createLinearGradient(hx, hy, hx + hw, hy);
+          hGrad.addColorStop(0, "#d97706");
+          hGrad.addColorStop(0.5, "#fde047");
+          hGrad.addColorStop(1, "#d97706");
+          roundRectPath(ctx, hx, hy, hw, 30, 10);
+          ctx.fillStyle = hGrad;
+          ctx.fill();
+          ctx.fillStyle = "#0f172a";
+          drawFitText(ctx, text, hx + hw / 2, hy + 15, hw - 16, 13, 10, "center", "800");
+        };
 
         // Col 1: Places to Visit
         drawGoldCard(ctx, 24, rowY, 314, rowH, 12, "#ffffff");
         ctx.save();
-        roundRectPath(ctx, 25, rowY + 1, 312, 30, 10);
-        ctx.fillStyle = "#0f172a";
-        ctx.fill();
-        ctx.fillStyle = "#fde047";
-        drawFitText(ctx, "📍 Places to Visit", 181, rowY + 16, 290, 13, 10, "center", "800");
+        drawColHeader(25, rowY + 1, 312, "📍 Places to Visit");
         ctx.fillStyle = "#0f172a";
         drawWrappedText(
           ctx,
@@ -467,11 +514,7 @@ export function DreamCardGenerator({
         // Col 2: My Biggest Fear
         drawGoldCard(ctx, 355, rowY, 314, rowH, 12, "#ffffff");
         ctx.save();
-        roundRectPath(ctx, 356, rowY + 1, 312, 30, 10);
-        ctx.fillStyle = "#0f172a";
-        ctx.fill();
-        ctx.fillStyle = "#fde047";
-        drawFitText(ctx, "⚠️ My Biggest Fear", 512, rowY + 16, 290, 13, 10, "center", "800");
+        drawColHeader(356, rowY + 1, 312, "⚠️ My Biggest Fear");
         ctx.fillStyle = "#0f172a";
         drawWrappedText(ctx, data.biggestFear, 512, rowY + 66, 285, 18, 14);
         ctx.restore();
@@ -479,11 +522,7 @@ export function DreamCardGenerator({
         // Col 3: My Learning Plan
         drawGoldCard(ctx, 686, rowY, 314, rowH, 12, "#ffffff");
         ctx.save();
-        roundRectPath(ctx, 687, rowY + 1, 312, 30, 10);
-        ctx.fillStyle = "#0f172a";
-        ctx.fill();
-        ctx.fillStyle = "#fde047";
-        drawFitText(ctx, "🎓 My Learning Plan", 843, rowY + 16, 290, 13, 10, "center", "800");
+        drawColHeader(687, rowY + 1, 312, "🎓 My Learning Plan");
         ctx.fillStyle = "#0f172a";
         ctx.textAlign = "left";
         ctx.font = '700 12px "Plus Jakarta Sans", system-ui, sans-serif';
