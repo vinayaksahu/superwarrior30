@@ -1300,6 +1300,31 @@ export async function ensureDatabaseSchemaSync(force = false): Promise<void> {
     // ignore
   }
 
+  try {
+    await prisma.$executeRawUnsafe(`
+      CREATE TABLE IF NOT EXISTS "dream_form_submissions" (
+        "id" TEXT PRIMARY KEY,
+        "fullName" TEXT NOT NULL,
+        "age" TEXT NOT NULL,
+        "occupation" TEXT NOT NULL,
+        "biggestDream" TEXT NOT NULL,
+        "targetWealth" TEXT NOT NULL,
+        "monthlyIncomeGoal" TEXT NOT NULL,
+        "financialFreedomYears" TEXT NOT NULL,
+        "retirementAge" TEXT NOT NULL,
+        "biggestFear" TEXT NOT NULL,
+        "followRiskManagement" TEXT NOT NULL,
+        "dailyPracticeTime" TEXT NOT NULL,
+        "selfPromise" TEXT NOT NULL,
+        "isTestData" BOOLEAN NOT NULL DEFAULT false,
+        "createdAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        "updatedAt" TIMESTAMP(3) NOT NULL DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+  } catch {
+    // ignore
+  }
+
     syncedEnvironments.add(currentEnv);
   } finally {
     syncPromises.delete(currentEnv);

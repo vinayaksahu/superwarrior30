@@ -181,6 +181,12 @@ export const allSidebarLinks: SidebarLink[] = [
     requiredPermission: "leads.view",
   },
   {
+    href: "/admin/dream-form",
+    label: "My Dream Form",
+    icon: Sparkles,
+    requiredPermission: "leads.view",
+  },
+  {
     href: "/admin/funnel",
     label: "Funnel Analytics",
     icon: BarChart3,
