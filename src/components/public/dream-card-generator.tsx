@@ -125,6 +125,183 @@ function drawGoldCard(
   ctx.restore();
 }
 
+function draw3DRibbon(
+  ctx: CanvasRenderingContext2D,
+  x: number,
+  y: number,
+  w: number,
+  h: number,
+  tailSize = 22
+) {
+  ctx.save();
+  // Left ribbon tail
+  ctx.fillStyle = "#92400e";
+  ctx.beginPath();
+  ctx.moveTo(x + 8, y + 6);
+  ctx.lineTo(x - tailSize, y + 10);
+  ctx.lineTo(x - tailSize + 10, y + h / 2 + 4);
+  ctx.lineTo(x - tailSize, y + h + 4);
+  ctx.lineTo(x + 8, y + h);
+  ctx.closePath();
+  ctx.fill();
+
+  // Right ribbon tail
+  ctx.beginPath();
+  ctx.moveTo(x + w - 8, y + 6);
+  ctx.lineTo(x + w + tailSize, y + 10);
+  ctx.lineTo(x + w + tailSize - 10, y + h / 2 + 4);
+  ctx.lineTo(x + w + tailSize, y + h + 4);
+  ctx.lineTo(x + w - 8, y + h);
+  ctx.closePath();
+  ctx.fill();
+
+  // Main metallic gold banner
+  const grad = ctx.createLinearGradient(x, y, x + w, y + h);
+  grad.addColorStop(0, "#d97706");
+  grad.addColorStop(0.35, "#fde047");
+  grad.addColorStop(0.65, "#fef08a");
+  grad.addColorStop(1, "#d97706");
+  roundRectPath(ctx, x, y, w, h, 8);
+  ctx.fillStyle = grad;
+  ctx.fill();
+  ctx.strokeStyle = "#fef9c3";
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  ctx.restore();
+}
+
+function drawTravelThumbnail(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number) {
+  ctx.save();
+  roundRectPath(ctx, x, y, w, h, 8);
+  ctx.clip();
+
+  // Sky gradient
+  const sky = ctx.createLinearGradient(x, y, x, y + h * 0.6);
+  sky.addColorStop(0, "#0284c7");
+  sky.addColorStop(1, "#7dd3fc");
+  ctx.fillStyle = sky;
+  ctx.fillRect(x, y, w, h * 0.62);
+
+  // Sun glow
+  ctx.fillStyle = "rgba(254, 240, 138, 0.85)";
+  ctx.beginPath();
+  ctx.arc(x + w * 0.72, y + h * 0.25, 10, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Turquoise ocean
+  const sea = ctx.createLinearGradient(x, y + h * 0.58, x, y + h);
+  sea.addColorStop(0, "#06b6d4");
+  sea.addColorStop(1, "#0e7490");
+  ctx.fillStyle = sea;
+  ctx.fillRect(x, y + h * 0.58, w, h * 0.42);
+
+  // Sandy island & hut
+  ctx.fillStyle = "#fde68a";
+  ctx.beginPath();
+  ctx.ellipse(x + w * 0.36, y + h * 0.68, w * 0.32, 7, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Palm trunk & leaves
+  ctx.strokeStyle = "#451a03";
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.moveTo(x + w * 0.2, y + h * 0.68);
+  ctx.quadraticCurveTo(x + w * 0.14, y + h * 0.38, x + w * 0.24, y + h * 0.22);
+  ctx.stroke();
+
+  ctx.fillStyle = "#15803d";
+  const px = x + w * 0.24;
+  const py = y + h * 0.22;
+  [
+    [-16, 4],
+    [-10, -8],
+    [12, -8],
+    [18, 4],
+  ].forEach(([dx, dy]) => {
+    ctx.beginPath();
+    ctx.moveTo(px, py);
+    ctx.quadraticCurveTo(px + dx * 0.6, py + dy - 4, px + dx, py + dy);
+    ctx.quadraticCurveTo(px + dx * 0.5, py + dy + 3, px, py);
+    ctx.fill();
+  });
+
+  ctx.restore();
+}
+
+function createFeatheredPortrait(userImg: HTMLImageElement, w: number, h: number): HTMLCanvasElement {
+  const off = document.createElement("canvas");
+  off.width = w;
+  off.height = h;
+  const octx = off.getContext("2d");
+  if (!octx) return off;
+
+  const imgRatio = userImg.width / userImg.height;
+  const boxRatio = w / h;
+  let sx = 0;
+  let sy = 0;
+  let sw = userImg.width;
+  let sh = userImg.height;
+  if (imgRatio > boxRatio) {
+    sw = userImg.height * boxRatio;
+    sx = (userImg.width - sw) / 2;
+  } else {
+    sh = userImg.width / boxRatio;
+    sy = (userImg.height - sh) / 2;
+  }
+
+  octx.drawImage(userImg, sx, sy, sw, sh, 0, 0, w, h);
+
+  // Soft edge-background fade + radial vignette so photo blends seamlessly into poster
+  const imgData = octx.getImageData(0, 0, w, h);
+  const d = imgData.data;
+
+  // Sample top-left & top-right corner color as background reference
+  const bgR = (d[0] + d[(w - 1) * 4]) / 2;
+  const bgG = (d[1] + d[(w - 1) * 4 + 1]) / 2;
+  const bgB = (d[2] + d[(w - 1) * 4 + 2]) / 2;
+
+  const cx = w * 0.5;
+  const cy = h * 0.45;
+
+  for (let y = 0; y < h; y++) {
+    for (let x = 0; x < w; x++) {
+      const idx = (y * w + x) * 4;
+      const nx = (x - cx) / (w * 0.5);
+      const ny = (y - cy) / (h * 0.55);
+      const dist = Math.sqrt(nx * nx + ny * ny);
+
+      let alpha = 255;
+      // Soft outer edge vignette
+      if (dist > 0.72) {
+        const t = Math.min(1, (dist - 0.72) / 0.34);
+        alpha = Math.round(255 * (1 - t * t));
+      }
+
+      // Gently fade pixels near the outer perimeter that match the corner background color
+      if (dist > 0.48 && alpha > 0) {
+        const dr = d[idx] - bgR;
+        const dg = d[idx + 1] - bgG;
+        const db = d[idx + 2] - bgB;
+        const colorDist = Math.sqrt(dr * dr + dg * dg + db * db);
+        if (colorDist < 42) {
+          const bgFade = colorDist / 42;
+          alpha = Math.min(alpha, Math.round(255 * bgFade * 0.75));
+        }
+      }
+
+      // Smooth fade at very bottom so it melts behind the gold ribbon
+      if (y > h - 22) {
+        const bt = (y - (h - 22)) / 22;
+        alpha = Math.min(alpha, Math.round(255 * (1 - bt)));
+      }
+
+      d[idx + 3] = Math.min(d[idx + 3], alpha);
+    }
+  }
+  octx.putImageData(imgData, 0, 0);
+  return off;
+}
+
 export function DreamCardGenerator({
   data,
   photoDataUrl,
@@ -164,36 +341,44 @@ export function DreamCardGenerator({
 
         // 1. Deep Obsidian-Navy Luxury Background
         const bgGrad = ctx.createLinearGradient(0, 0, CARD_W, CARD_H);
-        bgGrad.addColorStop(0, "#050811");
-        bgGrad.addColorStop(0.5, "#0b1326");
-        bgGrad.addColorStop(1, "#060913");
+        bgGrad.addColorStop(0, "#040711");
+        bgGrad.addColorStop(0.5, "#0b142a");
+        bgGrad.addColorStop(1, "#050812");
         ctx.fillStyle = bgGrad;
         ctx.fillRect(0, 0, CARD_W, CARD_H);
 
-        // Warm golden radial glow behind center & right
-        const glow = ctx.createRadialGradient(540, 260, 40, 540, 260, 480);
-        glow.addColorStop(0, "rgba(245, 158, 11, 0.22)");
-        glow.addColorStop(0.6, "rgba(217, 119, 6, 0.06)");
-        glow.addColorStop(1, "rgba(0, 0, 0, 0)");
-        ctx.fillStyle = glow;
+        // Blue-to-Gold aura behind portrait & center
+        const blueAura = ctx.createRadialGradient(185, 220, 20, 185, 220, 210);
+        blueAura.addColorStop(0, "rgba(56, 189, 248, 0.34)");
+        blueAura.addColorStop(0.6, "rgba(37, 99, 235, 0.12)");
+        blueAura.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = blueAura;
+        ctx.fillRect(0, 0, 420, 450);
+
+        const goldGlow = ctx.createRadialGradient(540, 270, 30, 540, 270, 460);
+        goldGlow.addColorStop(0, "rgba(245, 158, 11, 0.28)");
+        goldGlow.addColorStop(0.55, "rgba(217, 119, 6, 0.08)");
+        goldGlow.addColorStop(1, "rgba(0, 0, 0, 0)");
+        ctx.fillStyle = goldGlow;
         ctx.fillRect(0, 0, CARD_W, CARD_H);
 
-        // Subtle left-side blue candlestick bars
+        // Glowing blue candlesticks behind portrait
         ctx.save();
-        const candles = [
-          { x: 25, y: 120, h: 110, c: "rgba(56, 189, 248, 0.16)" },
-          { x: 50, y: 95, h: 150, c: "rgba(56, 189, 248, 0.12)" },
-          { x: 75, y: 140, h: 120, c: "rgba(56, 189, 248, 0.15)" },
-          { x: 215, y: 110, h: 130, c: "rgba(56, 189, 248, 0.14)" },
+        const leftCandles = [
+          { x: 18, y: 150, h: 95, c: "rgba(56, 189, 248, 0.25)" },
+          { x: 42, y: 120, h: 130, c: "rgba(56, 189, 248, 0.20)" },
+          { x: 205, y: 115, h: 120, c: "rgba(56, 189, 248, 0.28)" },
+          { x: 228, y: 140, h: 105, c: "rgba(56, 189, 248, 0.22)" },
+          { x: 248, y: 170, h: 95, c: "rgba(251, 191, 36, 0.22)" },
         ];
-        candles.forEach((cd) => {
+        leftCandles.forEach((cd) => {
           ctx.fillStyle = cd.c;
-          ctx.fillRect(cd.x, cd.y, 12, cd.h);
-          ctx.fillRect(cd.x + 5, cd.y - 18, 2, cd.h + 36);
+          ctx.fillRect(cd.x, cd.y, 11, cd.h);
+          ctx.fillRect(cd.x + 5, cd.y - 16, 2, cd.h + 32);
         });
         ctx.restore();
 
-        // 2. Blend Luxury Villa & Car from template onto right side (crop below template's top-right text so nothing overlaps!)
+        // 2. Blend Luxury Villa & Car from template onto right side
         try {
           const templateImg = await loadImg("/images/dream-card-template.jpg");
           if (!cancelled) {
@@ -201,7 +386,7 @@ export function DreamCardGenerator({
             roundRectPath(ctx, 595, 165, 424, 255, 18);
             ctx.clip();
             ctx.drawImage(templateImg, 610, 175, 414, 250, 595, 165, 424, 255);
-            // Soft top, left & bottom fade into dark background
+
             const fadeTop = ctx.createLinearGradient(0, 165, 0, 205);
             fadeTop.addColorStop(0, "#080d1a");
             fadeTop.addColorStop(1, "rgba(8, 13, 26, 0)");
@@ -225,7 +410,7 @@ export function DreamCardGenerator({
           // Continue even if template image fails
         }
 
-        // Top-right glowing candlestick chart + upward golden arrow (like Image 2)
+        // Top-right glowing candlestick chart + upward golden arrow
         ctx.save();
         const topCandles = [
           { x: 830, y: 50, h: 24, color: "#10b981" },
@@ -258,7 +443,7 @@ export function DreamCardGenerator({
         ctx.fill();
         ctx.restore();
 
-        // 3. Top Header: Crown + RTWA, Title, Ribbon, Tagline
+        // 3. Top Header: Crown + RTWA, Title, 3D Ribbon, Tagline
         ctx.save();
         ctx.font = "36px serif";
         ctx.textAlign = "center";
@@ -268,7 +453,6 @@ export function DreamCardGenerator({
         ctx.fillText("RTWA", 66, 72);
         ctx.restore();
 
-        // RAHUL TRADE WARRIOR ACADEMY
         ctx.save();
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
@@ -285,19 +469,9 @@ export function DreamCardGenerator({
         ctx.fillText("SUPER WARRIOR 30", 512, 54);
         ctx.restore();
 
-        // Gold Ribbon: MY DREAM CARD
+        // 3D Gold Ribbon: MY DREAM CARD
+        draw3DRibbon(ctx, 312, 68, 400, 42, 28);
         ctx.save();
-        const ribbonGrad = ctx.createLinearGradient(310, 68, 714, 112);
-        ribbonGrad.addColorStop(0, "#d97706");
-        ribbonGrad.addColorStop(0.5, "#fde047");
-        ribbonGrad.addColorStop(1, "#d97706");
-        roundRectPath(ctx, 312, 68, 400, 42, 8);
-        ctx.fillStyle = ribbonGrad;
-        ctx.fill();
-        ctx.strokeStyle = "#fef08a";
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
-
         ctx.fillStyle = "#0f172a";
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
@@ -309,7 +483,7 @@ export function DreamCardGenerator({
         ctx.fillText("My Financial Freedom Journey", 512, 126);
         ctx.restore();
 
-        // Top-right tagline (cleanly positioned below candlesticks, above villa)
+        // Top-right tagline
         ctx.save();
         ctx.fillStyle = "#fde047";
         ctx.textAlign = "right";
@@ -319,75 +493,53 @@ export function DreamCardGenerator({
         ctx.fillText("Achieve More...", 994, 146);
         ctx.restore();
 
-        // 4. Left Portrait + Gold Ribbon Nameplate + Age Pill
-        const px = 28;
-        const py = 92;
-        const pw = 216;
-        const ph = 266;
-        drawGoldCard(ctx, px, py, pw, ph, 16, "#0f172a");
+        // 4. Seamless Feathered Portrait + 3D Gold Ribbon Nameplate + Age Pill
+        const px = 22;
+        const py = 82;
+        const pw = 228;
+        const ph = 278;
 
         if (photoDataUrl) {
           try {
             const userImg = await loadImg(photoDataUrl);
             if (!cancelled) {
-              ctx.save();
-              roundRectPath(ctx, px + 3, py + 3, pw - 6, ph - 6, 14);
-              ctx.clip();
-
-              const imgRatio = userImg.width / userImg.height;
-              const boxRatio = (pw - 6) / (ph - 6);
-              let sx = 0;
-              let sy = 0;
-              let sw = userImg.width;
-              let sh = userImg.height;
-              if (imgRatio > boxRatio) {
-                sw = userImg.height * boxRatio;
-                sx = (userImg.width - sw) / 2;
-              } else {
-                sh = userImg.width / boxRatio;
-                sy = (userImg.height - sh) / 2;
-              }
-              ctx.drawImage(userImg, sx, sy, sw, sh, px + 3, py + 3, pw - 6, ph - 6);
-              ctx.restore();
+              const feathered = createFeatheredPortrait(userImg, pw, ph);
+              ctx.drawImage(feathered, px, py);
             }
           } catch {
             // Fallback silhouette
           }
         } else {
-          // Clean golden-lit silhouette avatar
           ctx.save();
-          ctx.fillStyle = "#1e293b";
+          ctx.fillStyle = "rgba(30, 41, 59, 0.7)";
           ctx.beginPath();
-          ctx.arc(px + pw / 2, py + 98, 44, 0, Math.PI * 2);
+          ctx.arc(px + pw / 2, py + 100, 46, 0, Math.PI * 2);
           ctx.fill();
           ctx.beginPath();
-          ctx.arc(px + pw / 2, py + 230, 82, Math.PI, 0);
+          ctx.arc(px + pw / 2, py + 235, 86, Math.PI, 0);
           ctx.fill();
           ctx.restore();
         }
 
-        // Gold Name Ribbon overlapping portrait bottom
-        const nameRibGrad = ctx.createLinearGradient(18, 342, 254, 384);
-        nameRibGrad.addColorStop(0, "#d97706");
-        nameRibGrad.addColorStop(0.5, "#fde047");
-        nameRibGrad.addColorStop(1, "#d97706");
+        // 3D Gold Name Ribbon overlapping portrait bottom
+        draw3DRibbon(ctx, 22, 342, 228, 40, 14);
         ctx.save();
-        roundRectPath(ctx, 18, 342, 236, 40, 8);
-        ctx.fillStyle = nameRibGrad;
-        ctx.fill();
-        ctx.strokeStyle = "#fef08a";
-        ctx.lineWidth = 1.5;
-        ctx.stroke();
         ctx.fillStyle = "#0f172a";
-        drawFitText(ctx, `★  ${data.fullName}  ★`, 136, 362, 218, 17, 11, "center", "800");
+        drawFitText(ctx, `★  ${data.fullName}  ★`, 136, 362, 210, 17, 11, "center", "800");
         ctx.restore();
 
         // Age Pill
+        const ageDisplay = /^\d+$/.test(data.age.trim()) ? `${data.age.trim()} Years` : data.age.trim();
         drawGoldCard(ctx, 42, 388, 188, 30, 8, "#0b1120");
         ctx.fillStyle = "#f8fafc";
-        drawFitText(ctx, `Age : ${data.age}`, 136, 403, 170, 14, 10, "center", "700");
+        drawFitText(ctx, `Age : ${ageDisplay}`, 136, 403, 170, 14, 10, "center", "700");
 
         // 5. Center 4 Dark-Gold Cards
+        const ffTrim = data.financialFreedomYears.trim();
+        const ffDisplay = /^\d+$/.test(ffTrim)
+          ? `${ffTrim} ${ffTrim === "1" ? "Year" : "Years"}`
+          : ffTrim;
+
         const centerCards = [
           {
             y: 146,
@@ -415,13 +567,12 @@ export function DreamCardGenerator({
             y: 350,
             icon: "🕒",
             label: "Financial Freedom In",
-            value: data.financialFreedomYears,
+            value: ffDisplay,
           },
         ];
 
         centerCards.forEach((c) => {
           drawGoldCard(ctx, 272, c.y, 316, 58, 12);
-          // Icon circle
           ctx.save();
           ctx.beginPath();
           ctx.arc(306, c.y + 29, 20, 0, Math.PI * 2);
@@ -479,7 +630,15 @@ export function DreamCardGenerator({
         );
         ctx.restore();
 
-        // 7. 3-Column Row: Places to Visit | My Biggest Fear | My Learning Plan (Gold Gradient Headers like Image 2)
+        // Subtle golden horizontal flare divider above 3-column row
+        const flare = ctx.createLinearGradient(60, 450, 964, 450);
+        flare.addColorStop(0, "rgba(251, 191, 36, 0)");
+        flare.addColorStop(0.5, "rgba(254, 240, 138, 0.7)");
+        flare.addColorStop(1, "rgba(251, 191, 36, 0)");
+        ctx.fillStyle = flare;
+        ctx.fillRect(60, 449, 904, 2);
+
+        // 7. 3-Column Row: Places to Visit (with scenic thumbnail) | My Biggest Fear | My Learning Plan
         const rowY = 456;
         const rowH = 104;
 
@@ -495,17 +654,18 @@ export function DreamCardGenerator({
           drawFitText(ctx, text, hx + hw / 2, hy + 15, hw - 16, 13, 10, "center", "800");
         };
 
-        // Col 1: Places to Visit
+        // Col 1: Places to Visit with scenic travel thumbnail
         drawGoldCard(ctx, 24, rowY, 314, rowH, 12, "#ffffff");
         ctx.save();
         drawColHeader(25, rowY + 1, 312, "📍 Places to Visit");
+        drawTravelThumbnail(ctx, 30, rowY + 35, 96, 63);
         ctx.fillStyle = "#0f172a";
         drawWrappedText(
           ctx,
           data.placesToVisit?.trim() || "Dream Destinations",
-          181,
-          rowY + 66,
-          285,
+          230,
+          rowY + 67,
+          190,
           18,
           14
         );
