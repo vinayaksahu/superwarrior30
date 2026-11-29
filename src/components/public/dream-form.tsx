@@ -1,12 +1,18 @@
 "use client";
 
 import { useState } from "react";
-import { CheckCircle2, Loader2, Send, RotateCcw } from "lucide-react";
+import { CheckCircle2, Loader2, Send, RotateCcw, Sparkles, Languages } from "lucide-react";
 import { toast } from "sonner";
 import {
   submitDreamFormAction,
   type DreamFormInput,
 } from "@/server/actions/dream-form.actions";
+import {
+  DREAM_LANGUAGES,
+  DREAM_FORM_TRANSLATIONS,
+  type DreamLanguage,
+  type LocalizedOption,
+} from "@/lib/dream-form-i18n";
 
 const INITIAL_STATE: DreamFormInput = {
   fullName: "",
@@ -22,25 +28,6 @@ const INITIAL_STATE: DreamFormInput = {
   dailyPracticeTime: "",
   selfPromise: "",
 };
-
-const OCCUPATION_OPTIONS = ["नौकरी", "बिजनेस", "स्टूडेंट", "ट्रेडिंग", "अन्य"];
-const WEALTH_OPTIONS = [
-  "₹10 लाख",
-  "₹25 लाख",
-  "₹50 लाख",
-  "₹1 करोड़",
-  "₹5 करोड़",
-  "₹10 करोड़+",
-];
-const INCOME_OPTIONS = ["₹30,000", "₹50,000", "₹1 लाख", "₹2 लाख", "₹5 लाख+"];
-const FEAR_OPTIONS = [
-  "Loss होने का डर",
-  "Capital खत्म होने का डर",
-  "गलत Entry का डर",
-  "Psychology Control नहीं होना",
-];
-const RISK_OPTIONS = ["हाँ", "नहीं", "सीखना चाहता हूँ"];
-const TIME_OPTIONS = ["30 मिनट", "1 घंटा", "2 घंटे", "3 घंटे+"];
 
 function QuestionNumber({ num }: { num: number }) {
   return (
@@ -58,7 +45,7 @@ function RadioGroup({
   hasError,
 }: {
   name: string;
-  options: string[];
+  options: LocalizedOption[];
   value: string;
   onChange: (val: string) => void;
   hasError?: boolean;
@@ -66,10 +53,10 @@ function RadioGroup({
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
       {options.map((opt) => {
-        const selected = value === opt;
+        const selected = value === opt.value;
         return (
           <label
-            key={opt}
+            key={opt.value}
             className={`flex items-center gap-3 rounded-xl border px-4 py-3 text-sm font-medium cursor-pointer transition-all ${
               selected
                 ? "border-amber-500 bg-amber-500/10 text-foreground font-semibold shadow-sm"
@@ -81,12 +68,12 @@ function RadioGroup({
             <input
               type="radio"
               name={name}
-              value={opt}
+              value={opt.value}
               checked={selected}
-              onChange={() => onChange(opt)}
+              onChange={() => onChange(opt.value)}
               className="h-4 w-4 accent-amber-500 cursor-pointer"
             />
-            <span>{opt}</span>
+            <span>{opt.label}</span>
           </label>
         );
       })}
@@ -95,10 +82,14 @@ function RadioGroup({
 }
 
 export function DreamForm() {
+  const [lang, setLang] = useState<DreamLanguage>("hi");
   const [formData, setFormData] = useState<DreamFormInput>(INITIAL_STATE);
   const [errors, setErrors] = useState<Partial<Record<keyof DreamFormInput, boolean>>>({});
   const [isPending, setIsPending] = useState(false);
   const [isSubmitted, setIsSubmitted] = useState(false);
+
+  const t = DREAM_FORM_TRANSLATIONS[lang];
+  const q = t.questions;
 
   const updateField = (key: keyof DreamFormInput, value: string) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
@@ -123,7 +114,7 @@ export function DreamForm() {
 
     if (hasMissing) {
       setErrors(newErrors);
-      toast.error("कृपया सभी अनिवार्य प्रश्न भरें।");
+      toast.error(t.requiredErrorBanner);
       return;
     }
 
@@ -132,269 +123,430 @@ export function DreamForm() {
       const res = await submitDreamFormAction(formData);
       if (res.success) {
         setIsSubmitted(true);
-        toast.success("आपका फॉर्म सफलतापूर्वक सबमिट हो गया है!");
+        toast.success(t.successTitle);
         window.scrollTo({ top: 0, behavior: "smooth" });
       } else {
-        toast.error(res.error);
+        toast.error(res.error || t.submitError);
       }
     } catch {
-      toast.error("सबमिट करने में समस्या हुई। कृपया पुनः प्रयास करें।");
+      toast.error(t.submitError);
     } finally {
       setIsPending(false);
     }
   };
 
-  if (isSubmitted) {
-    return (
-      <div className="rounded-2xl border border-emerald-500/30 bg-card p-8 sm:p-12 text-center shadow-sm space-y-5">
-        <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">
-          <CheckCircle2 className="h-8 w-8" />
-        </div>
-        <h2 className="text-2xl font-bold text-foreground">
-          धन्यवाद! आपका फॉर्म सफलतापूर्वक सबमिट हो गया है।
-        </h2>
-        <p className="text-sm text-muted-foreground max-w-md mx-auto">
-          Rahul Trade Warrior Academy में आपके सपनों और Financial Freedom की जानकारी दर्ज कर ली गई है।
-        </p>
-        <button
-          type="button"
-          onClick={() => {
-            setFormData(INITIAL_STATE);
-            setErrors({});
-            setIsSubmitted(false);
-          }}
-          className="inline-flex items-center gap-2 rounded-xl border border-border bg-background px-5 py-2.5 text-sm font-semibold text-foreground hover:bg-muted transition-colors cursor-pointer"
-        >
-          <RotateCcw className="h-4 w-4" />
-          नया फॉर्म भरें
-        </button>
-      </div>
-    );
-  }
-
   return (
-    <form onSubmit={handleSubmit} className="space-y-4" noValidate>
-      {/* 1 */}
-      <div className={`rounded-2xl border bg-card p-5 sm:p-6 shadow-sm space-y-3 ${errors.fullName ? "border-red-500/60" : "border-border"}`}>
-        <label htmlFor="fullName" className="flex items-start gap-3 text-base font-bold text-foreground">
-          <QuestionNumber num={1} />
-          <span>आपका पूरा नाम? <span className="text-red-500">*</span></span>
-        </label>
-        <input
-          id="fullName"
-          type="text"
-          value={formData.fullName}
-          onChange={(e) => updateField("fullName", e.target.value)}
-          placeholder="अपना पूरा नाम लिखें"
-          className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-amber-500 focus:outline-none"
-        />
-        {errors.fullName && <p className="text-xs font-medium text-red-500">कृपया अपना पूरा नाम दर्ज करें।</p>}
-      </div>
+    <>
+      {/* Hero with Language Switcher */}
+      <section className="py-12 border-b border-border/40 bg-gradient-to-b from-amber-500/10 via-muted/20 to-background">
+        <div className="container mx-auto px-4 max-w-3xl text-center space-y-4">
+          <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-500/15 border border-amber-500/30 px-3.5 py-1 text-xs font-bold text-amber-500">
+            <Sparkles className="h-3.5 w-3.5" />
+            <span>{t.academyName}</span>
+          </div>
+          <h1 className="text-2xl sm:text-4xl font-black tracking-tight text-foreground">
+            {t.pageTitle}
+          </h1>
+          <p className="text-sm sm:text-base text-muted-foreground max-w-2xl mx-auto leading-relaxed">
+            {t.pageDescription}
+          </p>
 
-      {/* 2 */}
-      <div className={`rounded-2xl border bg-card p-5 sm:p-6 shadow-sm space-y-3 ${errors.age ? "border-red-500/60" : "border-border"}`}>
-        <label htmlFor="age" className="flex items-start gap-3 text-base font-bold text-foreground">
-          <QuestionNumber num={2} />
-          <span>आपकी उम्र? <span className="text-red-500">*</span></span>
-        </label>
-        <input
-          id="age"
-          type="text"
-          inputMode="numeric"
-          value={formData.age}
-          onChange={(e) => updateField("age", e.target.value)}
-          placeholder="उदा. 25"
-          className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-amber-500 focus:outline-none"
-        />
-        {errors.age && <p className="text-xs font-medium text-red-500">कृपया अपनी उम्र दर्ज करें।</p>}
-      </div>
-
-      {/* 3 */}
-      <div className={`rounded-2xl border bg-card p-5 sm:p-6 shadow-sm space-y-3 ${errors.occupation ? "border-red-500/60" : "border-border"}`}>
-        <div className="flex items-start gap-3 text-base font-bold text-foreground">
-          <QuestionNumber num={3} />
-          <span>आप अभी क्या करते हैं? <span className="text-red-500">*</span></span>
+          {/* Language Switcher */}
+          <div className="pt-2 flex flex-col items-center gap-2">
+            <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-muted-foreground">
+              <Languages className="h-3.5 w-3.5 text-amber-500" />
+              <span>{t.languageLabel}</span>
+            </span>
+            <div className="flex flex-wrap items-center justify-center gap-2">
+              {DREAM_LANGUAGES.map((item) => {
+                const active = lang === item.code;
+                return (
+                  <button
+                    key={item.code}
+                    type="button"
+                    onClick={() => setLang(item.code)}
+                    className={`rounded-full px-3.5 py-1.5 text-xs font-bold border transition-all cursor-pointer ${
+                      active
+                        ? "bg-amber-500 text-slate-950 border-amber-500 shadow-sm"
+                        : "bg-card text-foreground border-border hover:border-amber-500/50 hover:bg-muted/60"
+                    }`}
+                  >
+                    {item.nativeLabel}
+                  </button>
+                );
+              })}
+            </div>
+          </div>
         </div>
-        <RadioGroup
-          name="occupation"
-          options={OCCUPATION_OPTIONS}
-          value={formData.occupation}
-          onChange={(val) => updateField("occupation", val)}
-          hasError={errors.occupation}
-        />
-        {errors.occupation && <p className="text-xs font-medium text-red-500">कृपया एक विकल्प चुनें।</p>}
-      </div>
+      </section>
 
-      {/* 4 */}
-      <div className={`rounded-2xl border bg-card p-5 sm:p-6 shadow-sm space-y-3 ${errors.biggestDream ? "border-red-500/60" : "border-border"}`}>
-        <label htmlFor="biggestDream" className="flex items-start gap-3 text-base font-bold text-foreground">
-          <QuestionNumber num={4} />
-          <span>आपका सबसे बड़ा सपना क्या है? <span className="text-red-500">*</span></span>
-        </label>
-        <input
-          id="biggestDream"
-          type="text"
-          value={formData.biggestDream}
-          onChange={(e) => updateField("biggestDream", e.target.value)}
-          placeholder="अपना सबसे बड़ा सपना लिखें"
-          className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-amber-500 focus:outline-none"
-        />
-        {errors.biggestDream && <p className="text-xs font-medium text-red-500">कृपया अपना सबसे बड़ा सपना लिखें।</p>}
-      </div>
-
-      {/* 5 */}
-      <div className={`rounded-2xl border bg-card p-5 sm:p-6 shadow-sm space-y-3 ${errors.targetWealth ? "border-red-500/60" : "border-border"}`}>
-        <div className="flex items-start gap-3 text-base font-bold text-foreground">
-          <QuestionNumber num={5} />
-          <span>आप कितनी संपत्ति बनाना चाहते हैं? <span className="text-red-500">*</span></span>
-        </div>
-        <RadioGroup
-          name="targetWealth"
-          options={WEALTH_OPTIONS}
-          value={formData.targetWealth}
-          onChange={(val) => updateField("targetWealth", val)}
-          hasError={errors.targetWealth}
-        />
-        {errors.targetWealth && <p className="text-xs font-medium text-red-500">कृपया एक विकल्प चुनें।</p>}
-      </div>
-
-      {/* 6 */}
-      <div className={`rounded-2xl border bg-card p-5 sm:p-6 shadow-sm space-y-3 ${errors.monthlyIncomeGoal ? "border-red-500/60" : "border-border"}`}>
-        <div className="flex items-start gap-3 text-base font-bold text-foreground">
-          <QuestionNumber num={6} />
-          <span>आप हर महीने कितनी कमाई का लक्ष्य रखते हैं? <span className="text-red-500">*</span></span>
-        </div>
-        <RadioGroup
-          name="monthlyIncomeGoal"
-          options={INCOME_OPTIONS}
-          value={formData.monthlyIncomeGoal}
-          onChange={(val) => updateField("monthlyIncomeGoal", val)}
-          hasError={errors.monthlyIncomeGoal}
-        />
-        {errors.monthlyIncomeGoal && <p className="text-xs font-medium text-red-500">कृपया एक विकल्प चुनें।</p>}
-      </div>
-
-      {/* 7 */}
-      <div className={`rounded-2xl border bg-card p-5 sm:p-6 shadow-sm space-y-3 ${errors.financialFreedomYears ? "border-red-500/60" : "border-border"}`}>
-        <label htmlFor="financialFreedomYears" className="flex items-start gap-3 text-base font-bold text-foreground">
-          <QuestionNumber num={7} />
-          <span>कितने साल में Financial Free <span className="text-red-500">*</span></span>
-        </label>
-        <input
-          id="financialFreedomYears"
-          type="text"
-          value={formData.financialFreedomYears}
-          onChange={(e) => updateField("financialFreedomYears", e.target.value)}
-          placeholder="उदा. 5 साल"
-          className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-amber-500 focus:outline-none"
-        />
-        {errors.financialFreedomYears && <p className="text-xs font-medium text-red-500">कृपया अपना उत्तर दर्ज करें।</p>}
-      </div>
-
-      {/* 8 */}
-      <div className={`rounded-2xl border bg-card p-5 sm:p-6 shadow-sm space-y-3 ${errors.retirementAge ? "border-red-500/60" : "border-border"}`}>
-        <label htmlFor="retirementAge" className="flex items-start gap-3 text-base font-bold text-foreground">
-          <QuestionNumber num={8} />
-          <span>आप किस उम्र में काम से रिटायर होना चाहते हैं? <span className="text-red-500">*</span></span>
-        </label>
-        <input
-          id="retirementAge"
-          type="text"
-          value={formData.retirementAge}
-          onChange={(e) => updateField("retirementAge", e.target.value)}
-          placeholder="उदा. 40 साल"
-          className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-amber-500 focus:outline-none"
-        />
-        {errors.retirementAge && <p className="text-xs font-medium text-red-500">कृपया अपनी रिटायरमेंट उम्र दर्ज करें।</p>}
-      </div>
-
-      {/* 9 */}
-      <div className={`rounded-2xl border bg-card p-5 sm:p-6 shadow-sm space-y-3 ${errors.biggestFear ? "border-red-500/60" : "border-border"}`}>
-        <div className="flex items-start gap-3 text-base font-bold text-foreground">
-          <QuestionNumber num={9} />
-          <span>ट्रेडिंग में आपका सबसे बड़ा डर क्या है? <span className="text-red-500">*</span></span>
-        </div>
-        <RadioGroup
-          name="biggestFear"
-          options={FEAR_OPTIONS}
-          value={formData.biggestFear}
-          onChange={(val) => updateField("biggestFear", val)}
-          hasError={errors.biggestFear}
-        />
-        {errors.biggestFear && <p className="text-xs font-medium text-red-500">कृपया एक विकल्प चुनें।</p>}
-      </div>
-
-      {/* 10 */}
-      <div className={`rounded-2xl border bg-card p-5 sm:p-6 shadow-sm space-y-3 ${errors.followRiskManagement ? "border-red-500/60" : "border-border"}`}>
-        <div className="flex items-start gap-3 text-base font-bold text-foreground">
-          <QuestionNumber num={10} />
-          <span>क्या आप Stop Loss और Risk Management के नियमों का पालन करेंगे? <span className="text-red-500">*</span></span>
-        </div>
-        <RadioGroup
-          name="followRiskManagement"
-          options={RISK_OPTIONS}
-          value={formData.followRiskManagement}
-          onChange={(val) => updateField("followRiskManagement", val)}
-          hasError={errors.followRiskManagement}
-        />
-        {errors.followRiskManagement && <p className="text-xs font-medium text-red-500">कृपया एक विकल्प चुनें।</p>}
-      </div>
-
-      {/* 11 */}
-      <div className={`rounded-2xl border bg-card p-5 sm:p-6 shadow-sm space-y-3 ${errors.dailyPracticeTime ? "border-red-500/60" : "border-border"}`}>
-        <div className="flex items-start gap-3 text-base font-bold text-foreground">
-          <QuestionNumber num={11} />
-          <span>क्या आप रोजाना सीखने और अभ्यास करने के लिए समय देंगे? <span className="text-red-500">*</span></span>
-        </div>
-        <RadioGroup
-          name="dailyPracticeTime"
-          options={TIME_OPTIONS}
-          value={formData.dailyPracticeTime}
-          onChange={(val) => updateField("dailyPracticeTime", val)}
-          hasError={errors.dailyPracticeTime}
-        />
-        {errors.dailyPracticeTime && <p className="text-xs font-medium text-red-500">कृपया एक विकल्प चुनें।</p>}
-      </div>
-
-      {/* 12 */}
-      <div className={`rounded-2xl border bg-card p-5 sm:p-6 shadow-sm space-y-3 ${errors.selfPromise ? "border-red-500/60" : "border-border"}`}>
-        <label htmlFor="selfPromise" className="flex items-start gap-3 text-base font-bold text-foreground">
-          <QuestionNumber num={12} />
-          <span>अपने सपने पूरे करने के लिए आप खुद से क्या वादा करते हैं? <span className="text-red-500">*</span></span>
-        </label>
-        <textarea
-          id="selfPromise"
-          rows={3}
-          value={formData.selfPromise}
-          onChange={(e) => updateField("selfPromise", e.target.value)}
-          placeholder="अपना वादा लिखें..."
-          className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-amber-500 focus:outline-none resize-y"
-        />
-        {errors.selfPromise && <p className="text-xs font-medium text-red-500">कृपया अपना वादा लिखें।</p>}
-      </div>
-
-      <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
-        <p className="text-xs text-muted-foreground">
-          <span className="text-red-500">*</span> सभी प्रश्न अनिवार्य हैं
-        </p>
-        <button
-          type="submit"
-          disabled={isPending}
-          className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-6 py-3 text-sm font-bold text-slate-950 shadow-md hover:bg-amber-400 disabled:opacity-60 transition-colors cursor-pointer"
-        >
-          {isPending ? (
-            <>
-              <Loader2 className="h-4 w-4 animate-spin" />
-              सबमिट हो रहा है...
-            </>
+      <section className="py-10 pb-20">
+        <div className="container mx-auto px-4 max-w-3xl">
+          {isSubmitted ? (
+            <div className="rounded-2xl border border-emerald-500/30 bg-card p-8 sm:p-12 text-center shadow-sm space-y-5">
+              <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/15 text-emerald-500 border border-emerald-500/30">
+                <CheckCircle2 className="h-8 w-8" />
+              </div>
+              <h2 className="text-2xl font-bold text-foreground">{t.successTitle}</h2>
+              <p className="text-sm text-muted-foreground max-w-md mx-auto">
+                {t.successDescription}
+              </p>
+              <button
+                type="button"
+                onClick={() => {
+                  setFormData(INITIAL_STATE);
+                  setErrors({});
+                  setIsSubmitted(false);
+                }}
+                className="inline-flex items-center gap-2 rounded-xl border border-border bg-background px-5 py-2.5 text-sm font-semibold text-foreground hover:bg-muted transition-colors cursor-pointer"
+              >
+                <RotateCcw className="h-4 w-4" />
+                {t.fillAnotherButton}
+              </button>
+            </div>
           ) : (
-            <>
-              <Send className="h-4 w-4" />
-              फॉर्म सबमिट करें
-            </>
+            <form onSubmit={handleSubmit} className="space-y-4" noValidate>
+              {/* 1 */}
+              <div
+                className={`rounded-2xl border bg-card p-5 sm:p-6 shadow-sm space-y-3 ${
+                  errors.fullName ? "border-red-500/60" : "border-border"
+                }`}
+              >
+                <label
+                  htmlFor="fullName"
+                  className="flex items-start gap-3 text-base font-bold text-foreground"
+                >
+                  <QuestionNumber num={1} />
+                  <span>
+                    {q.fullName.label} <span className="text-red-500">*</span>
+                  </span>
+                </label>
+                <input
+                  id="fullName"
+                  type="text"
+                  value={formData.fullName}
+                  onChange={(e) => updateField("fullName", e.target.value)}
+                  placeholder={q.fullName.placeholder}
+                  className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-amber-500 focus:outline-none"
+                />
+                {errors.fullName && (
+                  <p className="text-xs font-medium text-red-500">{q.fullName.error}</p>
+                )}
+              </div>
+
+              {/* 2 */}
+              <div
+                className={`rounded-2xl border bg-card p-5 sm:p-6 shadow-sm space-y-3 ${
+                  errors.age ? "border-red-500/60" : "border-border"
+                }`}
+              >
+                <label
+                  htmlFor="age"
+                  className="flex items-start gap-3 text-base font-bold text-foreground"
+                >
+                  <QuestionNumber num={2} />
+                  <span>
+                    {q.age.label} <span className="text-red-500">*</span>
+                  </span>
+                </label>
+                <input
+                  id="age"
+                  type="text"
+                  inputMode="numeric"
+                  value={formData.age}
+                  onChange={(e) => updateField("age", e.target.value)}
+                  placeholder={q.age.placeholder}
+                  className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-amber-500 focus:outline-none"
+                />
+                {errors.age && <p className="text-xs font-medium text-red-500">{q.age.error}</p>}
+              </div>
+
+              {/* 3 */}
+              <div
+                className={`rounded-2xl border bg-card p-5 sm:p-6 shadow-sm space-y-3 ${
+                  errors.occupation ? "border-red-500/60" : "border-border"
+                }`}
+              >
+                <div className="flex items-start gap-3 text-base font-bold text-foreground">
+                  <QuestionNumber num={3} />
+                  <span>
+                    {q.occupation.label} <span className="text-red-500">*</span>
+                  </span>
+                </div>
+                <RadioGroup
+                  name="occupation"
+                  options={q.occupation.options}
+                  value={formData.occupation}
+                  onChange={(val) => updateField("occupation", val)}
+                  hasError={errors.occupation}
+                />
+                {errors.occupation && (
+                  <p className="text-xs font-medium text-red-500">{q.occupation.error}</p>
+                )}
+              </div>
+
+              {/* 4 */}
+              <div
+                className={`rounded-2xl border bg-card p-5 sm:p-6 shadow-sm space-y-3 ${
+                  errors.biggestDream ? "border-red-500/60" : "border-border"
+                }`}
+              >
+                <label
+                  htmlFor="biggestDream"
+                  className="flex items-start gap-3 text-base font-bold text-foreground"
+                >
+                  <QuestionNumber num={4} />
+                  <span>
+                    {q.biggestDream.label} <span className="text-red-500">*</span>
+                  </span>
+                </label>
+                <input
+                  id="biggestDream"
+                  type="text"
+                  value={formData.biggestDream}
+                  onChange={(e) => updateField("biggestDream", e.target.value)}
+                  placeholder={q.biggestDream.placeholder}
+                  className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-amber-500 focus:outline-none"
+                />
+                {errors.biggestDream && (
+                  <p className="text-xs font-medium text-red-500">{q.biggestDream.error}</p>
+                )}
+              </div>
+
+              {/* 5 */}
+              <div
+                className={`rounded-2xl border bg-card p-5 sm:p-6 shadow-sm space-y-3 ${
+                  errors.targetWealth ? "border-red-500/60" : "border-border"
+                }`}
+              >
+                <div className="flex items-start gap-3 text-base font-bold text-foreground">
+                  <QuestionNumber num={5} />
+                  <span>
+                    {q.targetWealth.label} <span className="text-red-500">*</span>
+                  </span>
+                </div>
+                <RadioGroup
+                  name="targetWealth"
+                  options={q.targetWealth.options}
+                  value={formData.targetWealth}
+                  onChange={(val) => updateField("targetWealth", val)}
+                  hasError={errors.targetWealth}
+                />
+                {errors.targetWealth && (
+                  <p className="text-xs font-medium text-red-500">{q.targetWealth.error}</p>
+                )}
+              </div>
+
+              {/* 6 */}
+              <div
+                className={`rounded-2xl border bg-card p-5 sm:p-6 shadow-sm space-y-3 ${
+                  errors.monthlyIncomeGoal ? "border-red-500/60" : "border-border"
+                }`}
+              >
+                <div className="flex items-start gap-3 text-base font-bold text-foreground">
+                  <QuestionNumber num={6} />
+                  <span>
+                    {q.monthlyIncomeGoal.label} <span className="text-red-500">*</span>
+                  </span>
+                </div>
+                <RadioGroup
+                  name="monthlyIncomeGoal"
+                  options={q.monthlyIncomeGoal.options}
+                  value={formData.monthlyIncomeGoal}
+                  onChange={(val) => updateField("monthlyIncomeGoal", val)}
+                  hasError={errors.monthlyIncomeGoal}
+                />
+                {errors.monthlyIncomeGoal && (
+                  <p className="text-xs font-medium text-red-500">{q.monthlyIncomeGoal.error}</p>
+                )}
+              </div>
+
+              {/* 7 */}
+              <div
+                className={`rounded-2xl border bg-card p-5 sm:p-6 shadow-sm space-y-3 ${
+                  errors.financialFreedomYears ? "border-red-500/60" : "border-border"
+                }`}
+              >
+                <label
+                  htmlFor="financialFreedomYears"
+                  className="flex items-start gap-3 text-base font-bold text-foreground"
+                >
+                  <QuestionNumber num={7} />
+                  <span>
+                    {q.financialFreedomYears.label} <span className="text-red-500">*</span>
+                  </span>
+                </label>
+                <input
+                  id="financialFreedomYears"
+                  type="text"
+                  value={formData.financialFreedomYears}
+                  onChange={(e) => updateField("financialFreedomYears", e.target.value)}
+                  placeholder={q.financialFreedomYears.placeholder}
+                  className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-amber-500 focus:outline-none"
+                />
+                {errors.financialFreedomYears && (
+                  <p className="text-xs font-medium text-red-500">
+                    {q.financialFreedomYears.error}
+                  </p>
+                )}
+              </div>
+
+              {/* 8 */}
+              <div
+                className={`rounded-2xl border bg-card p-5 sm:p-6 shadow-sm space-y-3 ${
+                  errors.retirementAge ? "border-red-500/60" : "border-border"
+                }`}
+              >
+                <label
+                  htmlFor="retirementAge"
+                  className="flex items-start gap-3 text-base font-bold text-foreground"
+                >
+                  <QuestionNumber num={8} />
+                  <span>
+                    {q.retirementAge.label} <span className="text-red-500">*</span>
+                  </span>
+                </label>
+                <input
+                  id="retirementAge"
+                  type="text"
+                  value={formData.retirementAge}
+                  onChange={(e) => updateField("retirementAge", e.target.value)}
+                  placeholder={q.retirementAge.placeholder}
+                  className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-amber-500 focus:outline-none"
+                />
+                {errors.retirementAge && (
+                  <p className="text-xs font-medium text-red-500">{q.retirementAge.error}</p>
+                )}
+              </div>
+
+              {/* 9 */}
+              <div
+                className={`rounded-2xl border bg-card p-5 sm:p-6 shadow-sm space-y-3 ${
+                  errors.biggestFear ? "border-red-500/60" : "border-border"
+                }`}
+              >
+                <div className="flex items-start gap-3 text-base font-bold text-foreground">
+                  <QuestionNumber num={9} />
+                  <span>
+                    {q.biggestFear.label} <span className="text-red-500">*</span>
+                  </span>
+                </div>
+                <RadioGroup
+                  name="biggestFear"
+                  options={q.biggestFear.options}
+                  value={formData.biggestFear}
+                  onChange={(val) => updateField("biggestFear", val)}
+                  hasError={errors.biggestFear}
+                />
+                {errors.biggestFear && (
+                  <p className="text-xs font-medium text-red-500">{q.biggestFear.error}</p>
+                )}
+              </div>
+
+              {/* 10 */}
+              <div
+                className={`rounded-2xl border bg-card p-5 sm:p-6 shadow-sm space-y-3 ${
+                  errors.followRiskManagement ? "border-red-500/60" : "border-border"
+                }`}
+              >
+                <div className="flex items-start gap-3 text-base font-bold text-foreground">
+                  <QuestionNumber num={10} />
+                  <span>
+                    {q.followRiskManagement.label} <span className="text-red-500">*</span>
+                  </span>
+                </div>
+                <RadioGroup
+                  name="followRiskManagement"
+                  options={q.followRiskManagement.options}
+                  value={formData.followRiskManagement}
+                  onChange={(val) => updateField("followRiskManagement", val)}
+                  hasError={errors.followRiskManagement}
+                />
+                {errors.followRiskManagement && (
+                  <p className="text-xs font-medium text-red-500">
+                    {q.followRiskManagement.error}
+                  </p>
+                )}
+              </div>
+
+              {/* 11 */}
+              <div
+                className={`rounded-2xl border bg-card p-5 sm:p-6 shadow-sm space-y-3 ${
+                  errors.dailyPracticeTime ? "border-red-500/60" : "border-border"
+                }`}
+              >
+                <div className="flex items-start gap-3 text-base font-bold text-foreground">
+                  <QuestionNumber num={11} />
+                  <span>
+                    {q.dailyPracticeTime.label} <span className="text-red-500">*</span>
+                  </span>
+                </div>
+                <RadioGroup
+                  name="dailyPracticeTime"
+                  options={q.dailyPracticeTime.options}
+                  value={formData.dailyPracticeTime}
+                  onChange={(val) => updateField("dailyPracticeTime", val)}
+                  hasError={errors.dailyPracticeTime}
+                />
+                {errors.dailyPracticeTime && (
+                  <p className="text-xs font-medium text-red-500">{q.dailyPracticeTime.error}</p>
+                )}
+              </div>
+
+              {/* 12 */}
+              <div
+                className={`rounded-2xl border bg-card p-5 sm:p-6 shadow-sm space-y-3 ${
+                  errors.selfPromise ? "border-red-500/60" : "border-border"
+                }`}
+              >
+                <label
+                  htmlFor="selfPromise"
+                  className="flex items-start gap-3 text-base font-bold text-foreground"
+                >
+                  <QuestionNumber num={12} />
+                  <span>
+                    {q.selfPromise.label} <span className="text-red-500">*</span>
+                  </span>
+                </label>
+                <textarea
+                  id="selfPromise"
+                  rows={3}
+                  value={formData.selfPromise}
+                  onChange={(e) => updateField("selfPromise", e.target.value)}
+                  placeholder={q.selfPromise.placeholder}
+                  className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-amber-500 focus:outline-none resize-y"
+                />
+                {errors.selfPromise && (
+                  <p className="text-xs font-medium text-red-500">{q.selfPromise.error}</p>
+                )}
+              </div>
+
+              <div className="flex flex-wrap items-center justify-between gap-4 pt-2">
+                <p className="text-xs text-muted-foreground">
+                  <span className="text-red-500">*</span> {t.requiredNote}
+                </p>
+                <button
+                  type="submit"
+                  disabled={isPending}
+                  className="inline-flex items-center gap-2 rounded-xl bg-amber-500 px-6 py-3 text-sm font-bold text-slate-950 shadow-md hover:bg-amber-400 disabled:opacity-60 transition-colors cursor-pointer"
+                >
+                  {isPending ? (
+                    <>
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                      {t.submittingButton}
+                    </>
+                  ) : (
+                    <>
+                      <Send className="h-4 w-4" />
+                      {t.submitButton}
+                    </>
+                  )}
+                </button>
+              </div>
+            </form>
           )}
-        </button>
-      </div>
-    </form>
+        </div>
+      </section>
+    </>
   );
 }
