@@ -667,14 +667,21 @@ export function DreamForm() {
                     {q.selfPromise.label} <span className="text-red-500">*</span>
                   </span>
                 </label>
-                <textarea
+                <select
                   id="selfPromise"
-                  rows={3}
                   value={formData.selfPromise}
                   onChange={(e) => updateField("selfPromise", e.target.value)}
-                  placeholder={q.selfPromise.placeholder}
-                  className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground placeholder:text-muted-foreground focus:border-amber-500 focus:outline-none resize-y"
-                />
+                  className="w-full rounded-xl border border-border bg-background px-4 py-3 text-sm text-foreground focus:border-amber-500 focus:outline-none cursor-pointer"
+                >
+                  <option value="" disabled>
+                    {q.selfPromise.placeholder}
+                  </option>
+                  {q.selfPromise.options.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
                 {errors.selfPromise && (
                   <p className="text-xs font-medium text-red-500">{q.selfPromise.error}</p>
                 )}

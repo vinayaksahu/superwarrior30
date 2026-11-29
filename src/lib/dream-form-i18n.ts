@@ -52,7 +52,7 @@ export interface DreamFormTranslation {
     biggestFear: { label: string; error: string; options: LocalizedOption[] };
     followRiskManagement: { label: string; error: string; options: LocalizedOption[] };
     dailyPracticeTime: { label: string; error: string; options: LocalizedOption[] };
-    selfPromise: { label: string; placeholder: string; error: string };
+    selfPromise: { label: string; placeholder: string; error: string; options: LocalizedOption[] };
     dreamCar: { label: string; placeholder: string };
     dreamHouse: { label: string; placeholder: string };
     placesToVisit: { label: string; placeholder: string };
@@ -190,8 +190,34 @@ export const DREAM_FORM_TRANSLATIONS: Record<DreamLanguage, DreamFormTranslation
       },
       selfPromise: {
         label: "🤝 अपने सपने पूरे करने के लिए आप खुद से क्या वादा करते हैं?",
-        placeholder: "✍️ अपना वादा लिखें...",
-        error: "कृपया अपना वादा लिखें।",
+        placeholder: "-- अपना वादा चुनें --",
+        error: "कृपया एक वादा चुनें।",
+        options: [
+          {
+            value: "मैं रोजाना अनुशासन से सीखूंगा, Stop Loss का पालन करूंगा और अपने सपने पूरे करूंगा।",
+            label: "🔥 मैं रोजाना अनुशासन से सीखूंगा, Stop Loss का पालन करूंगा और अपने सपने पूरे करूंगा।",
+          },
+          {
+            value: "मैं बिना सीखे और बिना Risk Management के कभी कोई ट्रेड नहीं लूंगा।",
+            label: "🛡️ मैं बिना सीखे और बिना Risk Management के कभी कोई ट्रेड नहीं लूंगा।",
+          },
+          {
+            value: "मैं अपनी Capital की सुरक्षा को सबसे पहले रखूंगा और Overtrading से बचूंगा।",
+            label: "💰 मैं अपनी Capital की सुरक्षा को सबसे पहले रखूंगा और Overtrading से बचूंगा।",
+          },
+          {
+            value: "मैं लालच और डर पर नियंत्रण रखूंगा और हर ट्रेड को अपने प्लान के अनुसार करूंगा।",
+            label: "🧠 मैं लालच और डर पर नियंत्रण रखूंगा और हर ट्रेड को अपने प्लान के अनुसार करूंगा।",
+          },
+          {
+            value: "मैं रोजाना अभ्यास करूंगा, अपनी गलतियों से सीखूंगा और हार नहीं मानूंगा।",
+            label: "💪 मैं रोजाना अभ्यास करूंगा, अपनी गलतियों से सीखूंगा और हार नहीं मानूंगा।",
+          },
+          {
+            value: "मैं 100% फोकस के साथ Rahul Trade Warrior Academy के नियमों का पालन करूंगा।",
+            label: "🏆 मैं 100% फोकस के साथ Rahul Trade Warrior Academy के नियमों का पालन करूंगा।",
+          },
+        ],
       },
       dreamCar: {
         label: "🚗 आपकी Dream Car कौन-सी है?",
@@ -341,8 +367,34 @@ export const DREAM_FORM_TRANSLATIONS: Record<DreamLanguage, DreamFormTranslation
       },
       selfPromise: {
         label: "🤝 What promise do you make to yourself to achieve your dreams?",
-        placeholder: "✍️ Write your promise...",
-        error: "Please write your promise.",
+        placeholder: "-- Select your promise --",
+        error: "Please select a promise.",
+        options: [
+          {
+            value: "मैं रोजाना अनुशासन से सीखूंगा, Stop Loss का पालन करूंगा और अपने सपने पूरे करूंगा।",
+            label: "🔥 I will learn with discipline daily, follow Stop Loss, and achieve my dreams.",
+          },
+          {
+            value: "मैं बिना सीखे और बिना Risk Management के कभी कोई ट्रेड नहीं लूंगा।",
+            label: "🛡️ I will never take a trade without learning and proper Risk Management.",
+          },
+          {
+            value: "मैं अपनी Capital की सुरक्षा को सबसे पहले रखूंगा और Overtrading से बचूंगा।",
+            label: "💰 I will protect my capital first and strictly avoid overtrading.",
+          },
+          {
+            value: "मैं लालच और डर पर नियंत्रण रखूंगा और हर ट्रेड को अपने प्लान के अनुसार करूंगा।",
+            label: "🧠 I will control greed & fear and execute every trade according to my plan.",
+          },
+          {
+            value: "मैं रोजाना अभ्यास करूंगा, अपनी गलतियों से सीखूंगा और हार नहीं मानूंगा।",
+            label: "💪 I will practice daily, learn from my mistakes, and never give up.",
+          },
+          {
+            value: "मैं 100% फोकस के साथ Rahul Trade Warrior Academy के नियमों का पालन करूंगा।",
+            label: "🏆 I will follow Rahul Trade Warrior Academy rules with 100% focus.",
+          },
+        ],
       },
       dreamCar: {
         label: "🚗 What is your Dream Car?",
@@ -492,8 +544,34 @@ export const DREAM_FORM_TRANSLATIONS: Record<DreamLanguage, DreamFormTranslation
       },
       selfPromise: {
         label: "🤝 உங்கள் கனவுகளை நனவாக்க உங்களுக்கு நீங்களே செய்து கொள்ளும் சத்தியம் என்ன?",
-        placeholder: "✍️ உங்கள் வாக்குறுதியை எழுதவும்...",
-        error: "உங்கள் வாக்குறுதியை எழுதவும்.",
+        placeholder: "-- உங்கள் வாக்குறுதியைத் தேர்ந்தெடுக்கவும் --",
+        error: "தயவுசெய்து ஒரு வாக்குறுதியைத் தேர்ந்தெடுக்கவும்.",
+        options: [
+          {
+            value: "मैं रोजाना अनुशासन से सीखूंगा, Stop Loss का पालन करूंगा और अपने सपने पूरे करूंगा।",
+            label: "🔥 தினமும் ஒழுக்கத்துடன் கற்று, Stop Loss-ஐப் பின்பற்றி என் கனவுகளை நனவாக்குவேன்.",
+          },
+          {
+            value: "मैं बिना सीखे और बिना Risk Management के कभी कोई ट्रेड नहीं लूंगा।",
+            label: "🛡️ கற்றுக்கொள்ளாமலும் Risk Management இல்லாமலும் எப்போதும் டிரேட் செய்ய மாட்டேன்.",
+          },
+          {
+            value: "मैं अपनी Capital की सुरक्षा को सबसे पहले रखूंगा और Overtrading से बचूंगा।",
+            label: "💰 என் முதலீட்டை (Capital) முதலில் பாதுகாப்பேன், Overtrading-ஐத் தவிர்ப்பேன்.",
+          },
+          {
+            value: "मैं लालच और डर पर नियंत्रण रखूंगा और हर ट्रेड को अपने प्लान के अनुसार करूंगा।",
+            label: "🧠 பேராசை மற்றும் பயத்தைக் கட்டுப்படுத்தி திட்டப்படி டிரேட் செய்வேன்.",
+          },
+          {
+            value: "मैं रोजाना अभ्यास करूंगा, अपनी गलतियों से सीखूंगा और हार नहीं मानूंगा।",
+            label: "💪 தினமும் பயிற்சி செய்து, தவறுகளிலிருந்து கற்று, ஒருபோதும் விட்டுக்கொடுக்க மாட்டேன்.",
+          },
+          {
+            value: "मैं 100% फोकस के साथ Rahul Trade Warrior Academy के नियमों का पालन करूंगा।",
+            label: "🏆 100% கவனத்துடன் Rahul Trade Warrior Academy விதிகளைப் பின்பற்றுவேன்.",
+          },
+        ],
       },
       dreamCar: {
         label: "🚗 உங்கள் Dream Car எது?",
@@ -643,8 +721,34 @@ export const DREAM_FORM_TRANSLATIONS: Record<DreamLanguage, DreamFormTranslation
       },
       selfPromise: {
         label: "🤝 మీ కలలను నెరవేర్చుకోవడానికి మీకు మీరే చేసుకునే వాగ్దానం ఏమిటి?",
-        placeholder: "✍️ మీ వాగ్దానాన్ని రాయండి...",
-        error: "దయచేసి మీ వాగ్దానాన్ని రాయండి.",
+        placeholder: "-- మీ వాగ్దానాన్ని ఎంచుకోండి --",
+        error: "దయచేసి ఒక వాగ్దానాన్ని ఎంచుకోండి.",
+        options: [
+          {
+            value: "मैं रोजाना अनुशासन से सीखूंगा, Stop Loss का पालन करूंगा और अपने सपने पूरे करूंगा।",
+            label: "🔥 నేను ప్రతిరోజూ క్రమశిక్షణతో నేర్చుకుని, Stop Loss పాటిస్తూ నా కలలను నెరవేర్చుకుంటాను.",
+          },
+          {
+            value: "मैं बिना सीखे और बिना Risk Management के कभी कोई ट्रेड नहीं लूंगा।",
+            label: "🛡️ నేర్చుకోకుండా మరియు Risk Management లేకుండా ఎప్పుడూ ట్రేడ్ చేయను.",
+          },
+          {
+            value: "मैं अपनी Capital की सुरक्षा को सबसे पहले रखूंगा और Overtrading से बचूंगा।",
+            label: "💰 నా Capital రక్షణకు మొదటి ప్రాధాన్యత ఇస్తాను మరియు Overtrading చేయను.",
+          },
+          {
+            value: "मैं लालच और डर पर नियंत्रण रखूंगा और हर ट्रेड को अपने प्लान के अनुसार करूंगा।",
+            label: "🧠 అత్యాశ మరియు భయాన్ని నియంత్రించి నా ప్లాన్ ప్రకారం మాత్రమే ట్రేడ్ చేస్తాను.",
+          },
+          {
+            value: "मैं रोजाना अभ्यास करूंगा, अपनी गलतियों से सीखूंगा और हार नहीं मानूंगा।",
+            label: "💪 ప్రతిరోజూ అభ్యాసం చేస్తూ, నా తప్పుల నుండి నేర్చుకుని, ఎప్పటికీ వదులుకోను.",
+          },
+          {
+            value: "मैं 100% फोकस के साथ Rahul Trade Warrior Academy के नियमों का पालन करूंगा।",
+            label: "🏆 100% ఫోకస్‌తో Rahul Trade Warrior Academy నియమాలను పాటిస్తాను.",
+          },
+        ],
       },
       dreamCar: {
         label: "🚗 మీ Dream Car ఏది?",
@@ -794,8 +898,34 @@ export const DREAM_FORM_TRANSLATIONS: Record<DreamLanguage, DreamFormTranslation
       },
       selfPromise: {
         label: "🤝 আপনার স্বপ্ন পূরণ করতে নিজের কাছে আপনি কী প্রতিজ্ঞা করছেন?",
-        placeholder: "✍️ আপনার প্রতিজ্ঞা লিখুন...",
-        error: "অনুগ্রহ করে আপনার প্রতিজ্ঞা লিখুন।",
+        placeholder: "-- আপনার প্রতিজ্ঞা নির্বাচন করুন --",
+        error: "অনুগ্রহ করে একটি প্রতিজ্ঞা নির্বাচন করুন।",
+        options: [
+          {
+            value: "मैं रोजाना अनुशासन से सीखूंगा, Stop Loss का पालन करूंगा और अपने सपने पूरे करूंगा।",
+            label: "🔥 আমি প্রতিদিন শৃঙ্খলার সাথে শিখব, Stop Loss মানব এবং আমার স্বপ্ন পূরণ করব।",
+          },
+          {
+            value: "मैं बिना सीखे और बिना Risk Management के कभी कोई ट्रेड नहीं लूंगा।",
+            label: "🛡️ না শিখে এবং Risk Management ছাড়া আমি কখনো কোনো ট্রেড করব না।",
+          },
+          {
+            value: "मैं अपनी Capital की सुरक्षा को सबसे पहले रखूंगा और Overtrading से बचूंगा।",
+            label: "💰 আমি আমার Capital সুরক্ষাকে সবার আগে রাখব এবং Overtrading এড়িয়ে চলব।",
+          },
+          {
+            value: "मैं लालच और डर पर नियंत्रण रखूंगा और हर ट्रेड को अपने प्लान के अनुसार करूंगा।",
+            label: "🧠 আমি লোভ ও ভয় নিয়ন্ত্রণ করব এবং প্রতিটি ট্রেড আমার প্ল্যান অনুযায়ী করব।",
+          },
+          {
+            value: "मैं रोजाना अभ्यास करूंगा, अपनी गलतियों से सीखूंगा और हार नहीं मानूंगा।",
+            label: "💪 আমি প্রতিদিন অনুশীলন করব, নিজের ভুল থেকে শিখব এবং কখনো হার মানব না।",
+          },
+          {
+            value: "मैं 100% फोकस के साथ Rahul Trade Warrior Academy के नियमों का पालन करूंगा।",
+            label: "🏆 আমি ১০০% ফোকাস নিয়ে Rahul Trade Warrior Academy-এর নিয়ম মেনে চলব।",
+          },
+        ],
       },
       dreamCar: {
         label: "🚗 আপনার Dream Car কোনটি?",
